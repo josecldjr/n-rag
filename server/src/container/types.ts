@@ -4,6 +4,7 @@ export const TYPES = {
   CaseRepository: Symbol.for('CaseRepository'),
   ChatRepository: Symbol.for('ChatRepository'),
   ChatMessageRepository: Symbol.for('ChatMessageRepository'),
+  FileRepository: Symbol.for('FileRepository'),
 
   FileStorage: Symbol.for('FileStorage'),
 
@@ -13,6 +14,7 @@ export const TYPES = {
   UpdateCaseUseCase: Symbol.for('UpdateCaseUseCase'),
   DeleteCaseUseCase: Symbol.for('DeleteCaseUseCase'),
   SendChatMessageUseCase: Symbol.for('SendChatMessageUseCase'),
+  UploadFileUseCase: Symbol.for('UploadFileUseCase'),
 } as const;
 
 export type TypesKeys = keyof typeof TYPES;

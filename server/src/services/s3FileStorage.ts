@@ -18,15 +18,24 @@ export class S3FileStorage implements IFileStorage {
       throw new Error('AWS_S3_BUCKET_NAME não está configurado');
     }
 
-    this.s3Client = new S3Client({
+    // Constrói configuração do S3Client
+    const s3Config: {
+      region: string;
+      credentials?: { accessKeyId: string; secretAccessKey: string };
+    } = {
       region: this.region,
-      credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
-        ? {
-            accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-          }
-        : undefined, // Se não fornecido, usa credenciais padrão do ambiente (IAM role, etc.)
-    });
+    };
+
+    // Adiciona credenciais apenas se estiverem configuradas
+    if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
+      s3Config.credentials = {
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+      };
+    }
+    // Se não fornecido, usa credenciais padrão do ambiente (IAM role, etc.)
+
+    this.s3Client = new S3Client(s3Config);
   }
 
   async uploadFile(

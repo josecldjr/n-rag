@@ -13,9 +13,10 @@ datasource db {
   provider = "postgresql" 
 }
 
-model Document {
+model File {
   id        String   @id @default(uuid())
-  title     String
+  name     String
+  suggestedName String
   content   String
   summary   String
   createdAt DateTime @default(now())
@@ -31,7 +32,7 @@ model Case {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  documents Document[]
+  files File[]
   chats     Chat[]
 }
 

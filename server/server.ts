@@ -8,6 +8,7 @@ import { Pool } from 'pg';
 import cors from 'cors';
 import { caseRoutes } from './src/routes/caseRoutes';
 import { chatRoutes } from './src/routes/chatRoutes';
+import { fileRoutes } from './src/routes/fileRoutes';
 
 const app = express();
 // Habilita CORS para o frontend
@@ -36,6 +37,8 @@ const prisma = new PrismaClient({
 app.use('/cases', caseRoutes);
 // Registra as rotas de chat
 app.use('/chats', chatRoutes);
+// Registra as rotas de arquivos
+app.use('/cases', fileRoutes);
 
 app.get('/health', (req: Request, res: Response) => {
   res.status(200).json({

@@ -7,6 +7,7 @@ import { TYPES } from './types';
 import { CaseRepository } from '../repositories/caseRepository';
 import { ChatRepository } from '../repositories/chatRepository';
 import { ChatMessageRepository } from '../repositories/chatMessageRepository';
+import { FileRepository } from '../repositories/fileRepository';
 import { IFileStorage } from '../interfaces/fileStorage';
 import { S3FileStorage } from '../services/s3FileStorage';
 import { CreateCaseUseCase } from '../usecases/case/createCaseUseCase';
@@ -15,6 +16,7 @@ import { ListCasesUseCase } from '../usecases/case/listCasesUseCase';
 import { UpdateCaseUseCase } from '../usecases/case/updateCaseUseCase';
 import { DeleteCaseUseCase } from '../usecases/case/deleteCaseUseCase';
 import { SendChatMessageUseCase } from '../usecases/chat/sendChatMessageUseCase';
+import { UploadFileUseCase } from '../usecases/file/uploadFileUseCase';
 
 const container = new Container();
 
@@ -30,6 +32,7 @@ container.bind<PrismaClient>(TYPES.PrismaClient).toConstantValue(prismaClient);
 container.bind<CaseRepository>(TYPES.CaseRepository).to(CaseRepository);
 container.bind<ChatRepository>(TYPES.ChatRepository).to(ChatRepository);
 container.bind<ChatMessageRepository>(TYPES.ChatMessageRepository).to(ChatMessageRepository);
+container.bind<FileRepository>(TYPES.FileRepository).to(FileRepository);
 
 // Serviços
 container.bind<IFileStorage>(TYPES.FileStorage).to(S3FileStorage);
@@ -41,6 +44,7 @@ container.bind<ListCasesUseCase>(TYPES.ListCasesUseCase).to(ListCasesUseCase);
 container.bind<UpdateCaseUseCase>(TYPES.UpdateCaseUseCase).to(UpdateCaseUseCase);
 container.bind<DeleteCaseUseCase>(TYPES.DeleteCaseUseCase).to(DeleteCaseUseCase);
 container.bind<SendChatMessageUseCase>(TYPES.SendChatMessageUseCase).to(SendChatMessageUseCase);
+container.bind<UploadFileUseCase>(TYPES.UploadFileUseCase).to(UploadFileUseCase);
 
 export { container };
 
