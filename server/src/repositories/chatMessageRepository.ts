@@ -1,18 +1,27 @@
+import { injectable, inject } from 'inversify';
 import { PrismaClient } from '../../generated/prisma/client';
 import { ChatMessage } from '../entities/chatMessage';
+import { TYPES } from '../container/types';
 
-const prisma = new PrismaClient();
-
+@injectable()
 export class ChatMessageRepository {
+  constructor(
+    @inject(TYPES.PrismaClient)
+    private readonly prisma: PrismaClient,
+  ) {}
+
   async findById(id: string): Promise<ChatMessage | null> {
-    return prisma.chatMessage.findUnique({ where: { id } });
+    return this.prisma.chatMessage.findUnique({ where: { id } });
   }
 
   async findAllByChat(chatId: string): Promise<ChatMessage[]> {
-    return prisma.chatMessage.findMany({ where: { chatId } });
+    return this.prisma.chatMessage.findMany({
+      where: { chatId },
+      orderBy: { createdAt: 'asc' },
+    });
   }
 
   async create(data: Omit<ChatMessage, 'id' | 'createdAt' | 'updatedAt'>): Promise<ChatMessage> {
-    return prisma.chatMessage.create({ data });
+    return this.prisma.chatMessage.create({ data });
   }
 }

@@ -5,11 +5,14 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { TYPES } from './types';
 import { CaseRepository } from '../repositories/caseRepository';
+import { ChatRepository } from '../repositories/chatRepository';
+import { ChatMessageRepository } from '../repositories/chatMessageRepository';
 import { CreateCaseUseCase } from '../usecases/case/createCaseUseCase';
 import { GetCaseByIdUseCase } from '../usecases/case/getCaseByIdUseCase';
 import { ListCasesUseCase } from '../usecases/case/listCasesUseCase';
 import { UpdateCaseUseCase } from '../usecases/case/updateCaseUseCase';
 import { DeleteCaseUseCase } from '../usecases/case/deleteCaseUseCase';
+import { SendChatMessageUseCase } from '../usecases/chat/sendChatMessageUseCase';
 
 const container = new Container();
 
@@ -23,6 +26,8 @@ container.bind<PrismaClient>(TYPES.PrismaClient).toConstantValue(prismaClient);
 
 // Repositórios
 container.bind<CaseRepository>(TYPES.CaseRepository).to(CaseRepository);
+container.bind<ChatRepository>(TYPES.ChatRepository).to(ChatRepository);
+container.bind<ChatMessageRepository>(TYPES.ChatMessageRepository).to(ChatMessageRepository);
 
 // Usecases de Case (CRUD)
 container.bind<CreateCaseUseCase>(TYPES.CreateCaseUseCase).to(CreateCaseUseCase);
@@ -30,6 +35,7 @@ container.bind<GetCaseByIdUseCase>(TYPES.GetCaseByIdUseCase).to(GetCaseByIdUseCa
 container.bind<ListCasesUseCase>(TYPES.ListCasesUseCase).to(ListCasesUseCase);
 container.bind<UpdateCaseUseCase>(TYPES.UpdateCaseUseCase).to(UpdateCaseUseCase);
 container.bind<DeleteCaseUseCase>(TYPES.DeleteCaseUseCase).to(DeleteCaseUseCase);
+container.bind<SendChatMessageUseCase>(TYPES.SendChatMessageUseCase).to(SendChatMessageUseCase);
 
 export { container };
 
