@@ -5,6 +5,8 @@ export const TYPES = {
   ChatRepository: Symbol.for('ChatRepository'),
   ChatMessageRepository: Symbol.for('ChatMessageRepository'),
 
+  FileStorage: Symbol.for('FileStorage'),
+
   CreateCaseUseCase: Symbol.for('CreateCaseUseCase'),
   GetCaseByIdUseCase: Symbol.for('GetCaseByIdUseCase'),
   ListCasesUseCase: Symbol.for('ListCasesUseCase'),

@@ -7,6 +7,8 @@ import { TYPES } from './types';
 import { CaseRepository } from '../repositories/caseRepository';
 import { ChatRepository } from '../repositories/chatRepository';
 import { ChatMessageRepository } from '../repositories/chatMessageRepository';
+import { IFileStorage } from '../interfaces/fileStorage';
+import { S3FileStorage } from '../services/s3FileStorage';
 import { CreateCaseUseCase } from '../usecases/case/createCaseUseCase';
 import { GetCaseByIdUseCase } from '../usecases/case/getCaseByIdUseCase';
 import { ListCasesUseCase } from '../usecases/case/listCasesUseCase';
@@ -28,6 +30,9 @@ container.bind<PrismaClient>(TYPES.PrismaClient).toConstantValue(prismaClient);
 container.bind<CaseRepository>(TYPES.CaseRepository).to(CaseRepository);
 container.bind<ChatRepository>(TYPES.ChatRepository).to(ChatRepository);
 container.bind<ChatMessageRepository>(TYPES.ChatMessageRepository).to(ChatMessageRepository);
+
+// Serviços
+container.bind<IFileStorage>(TYPES.FileStorage).to(S3FileStorage);
 
 // Usecases de Case (CRUD)
 container.bind<CreateCaseUseCase>(TYPES.CreateCaseUseCase).to(CreateCaseUseCase);
