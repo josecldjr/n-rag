@@ -16,7 +16,11 @@ export class UpdateCaseUseCase {
   ) {}
 
   async execute({ id, name }: UpdateCaseInput): Promise<Case> {
-    return this.caseRepository.update(id, { name });
+    const updateData: Partial<Pick<Case, 'name'>> = {};
+    if (name !== undefined) {
+      updateData.name = name;
+    }
+    return this.caseRepository.update(id, updateData);
   }
 }
 

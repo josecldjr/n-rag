@@ -3,8 +3,15 @@ import { Pinecone } from '@pinecone-database/pinecone';
 import express, { Request, Response } from 'express';
 import { OpenAI } from 'openai';
 import { PrismaClient } from './generated/prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
+import cors from 'cors';
+import { caseRoutes } from './src/routes/caseRoutes';
 
 const app = express();
+// Habilita CORS para o frontend
+app.use(cors({ origin: 'http://localhost:3000' }));
+app.use(express.json());
 const PORT = process.env.PORT || 3000;
 
 const openai = new OpenAI({
@@ -17,8 +24,15 @@ const pinecone = new Pinecone({
 
 const index = pinecone.Index(process.env.PINECONE_INDEX!);
 
-// @ts-expect-error PrismaClient usa a configuração do prisma.config.ts e não requer opções aqui
-const prisma = new PrismaClient();
+// Cria um pool de conexões usando a connection string e passa para o adaptador PrismaPg
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg(pool),
+});
+
+// Registra as rotas de cases
+app.use('/cases', caseRoutes);
 
 app.get('/health', (req: Request, res: Response) => {
   res.status(200).json({

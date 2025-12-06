@@ -1,24 +1,19 @@
-import React from 'react';
-import logo from './logo.svg';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import CasesList from './pages/CasesList';
+import CaseDetail from './pages/CaseDetail';
+import CaseForm from './pages/CaseForm';
 import './App.css';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="container mx-auto p-4">
+      <Routes>
+        <Route path="/" element={<Navigate to="/cases" replace />} />
+        <Route path="/cases" element={<CasesList />} />
+        <Route path="/cases/new" element={<CaseForm />} />
+        <Route path="/cases/:id" element={<CaseDetail />} />
+        <Route path="/cases/:id/edit" element={<CaseForm editMode />} />
+      </Routes>
     </div>
   );
 }

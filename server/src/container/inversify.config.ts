@@ -1,6 +1,8 @@
 import 'reflect-metadata';
 import { Container } from 'inversify';
 import { PrismaClient } from '../../generated/prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
 import { TYPES } from './types';
 import { CaseRepository } from '../repositories/caseRepository';
 import { CreateCaseUseCase } from '../usecases/case/createCaseUseCase';
@@ -11,12 +13,13 @@ import { DeleteCaseUseCase } from '../usecases/case/deleteCaseUseCase';
 
 const container = new Container();
 
-// Prisma – instância única compartilhada
-container.bind<PrismaClient>(TYPES.PrismaClient).toConstantValue(
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-expect-error Tipagem do Prisma 7 exige opções, mas usamos configuração do prisma.config.ts
-  new PrismaClient(),
-);
+// Prisma – instância única compartilhada com adaptador
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const prismaClient = new PrismaClient({
+  adapter: new PrismaPg(pool),
+});
+
+container.bind<PrismaClient>(TYPES.PrismaClient).toConstantValue(prismaClient);
 
 // Repositórios
 container.bind<CaseRepository>(TYPES.CaseRepository).to(CaseRepository);
