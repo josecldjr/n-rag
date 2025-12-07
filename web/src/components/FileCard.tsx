@@ -91,19 +91,40 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
     });
   };
 
+  // Verifica se o nome é longo o suficiente para precisar de tooltip
+  const needsTooltip = file.name.length > 25 || file.name.split(' ').some(word => word.length > 20);
+
   return (
-    <div className="flex-shrink-0 w-48 h-48 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col items-center justify-between">
-      <div className="flex flex-col items-center justify-center flex-1">
+    <div className="flex-shrink-0 w-48 h-48 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col items-center justify-between group relative" style={{ overflow: 'visible' }}>
+      <div className="flex flex-col items-center justify-center flex-1 w-full min-w-0 overflow-hidden">
         {getFileIcon(file.name)}
-        <p className="mt-2 text-sm font-medium text-gray-900 text-center line-clamp-2 break-words">
-          {file.name}
-        </p>
+        <div className="mt-2 w-full min-w-0 relative">
+          <p 
+            className="text-sm font-medium text-gray-900 text-center line-clamp-2 break-words overflow-hidden text-ellipsis px-1"
+            style={{
+              wordBreak: 'break-word',
+              overflowWrap: 'break-word',
+            }}
+          >
+            {file.name}
+          </p>
+        </div>
       </div>
-      <div className="w-full mt-2 pt-2 border-t border-gray-100">
+      <div className="w-full mt-2 pt-2 border-t border-gray-100 shrink-0">
         <p className="text-xs text-gray-500 text-center">
           {formatDate(file.createdAt)}
         </p>
       </div>
+      {/* Tooltip customizado - posicionado fora do card */}
+      {needsTooltip && (
+        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 max-w-xs break-words whitespace-normal text-left shadow-lg" style={{ overflow: 'visible' }}>
+          <div className="max-w-xs break-words">{file.name}</div>
+          {/* Seta do tooltip */}
+          <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
+            <div className="border-4 border-transparent border-t-gray-900"></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

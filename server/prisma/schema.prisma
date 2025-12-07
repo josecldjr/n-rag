@@ -18,12 +18,24 @@ model File {
   name     String
   suggestedName String
   content   String
-  summary   String
+  summary   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   caseId String
-  case   Case   @relation(fields: [caseId], references: [id])
+  case   Case   @relation(fields: [caseId], references: [id]) 
+  type    FileType
+}
+
+enum FileType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  PDF
+  DOCUMENT
+  EXCEL
+  OTHER
 }
 
 model Case {

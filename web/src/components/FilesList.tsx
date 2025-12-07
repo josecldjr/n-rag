@@ -46,7 +46,7 @@ const FilesList: React.FC<FilesListProps> = ({ caseId }) => {
   return (
     <div className="mb-6">
       <h2 className="text-xl font-semibold mb-3">Arquivos</h2>
-      <div className="flex space-x-4 overflow-x-auto pb-4">
+      <div className="flex space-x-4 overflow-x-auto pb-4" style={{ overflowY: 'visible' }}>
         {files.map((file) => (
           <FileCard key={file.id} file={file} />
         ))}
