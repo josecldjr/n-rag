@@ -5,6 +5,7 @@ import { FileMetadata } from '../entities/file';
 import { IFileStorage } from '../interfaces/fileStorage';
 import { extractPdfData } from './pdfExtractor';
 import { summarizePdf } from './pdfSummarizer';
+import { processPdfForRAG } from './pdfRagService';
 
 /**
  * Processa um PDF a partir de um caminho no storage,
@@ -38,8 +39,8 @@ export async function processPdfAndSaveMetadata(
     
     if (!pdfBytes || pdfBytes.length === 0) {
       throw new Error('Arquivo baixado está vazio');
-    }
-    
+  }
+
     console.log(`[PDF Processor] Arquivo baixado com sucesso. Tamanho: ${pdfBytes.length} bytes`);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
@@ -49,6 +50,20 @@ export async function processPdfAndSaveMetadata(
 
   // Extrai dados do PDF
   const extractedData = await extractPdfData(pdfBytes);
+
+  // Processa PDF para RAG (chunking, embeddings e armazenamento no Pinecone)
+  try {
+    await processPdfForRAG(
+      extractedData.pages,
+      fileId,
+      file.name,
+      file.caseId,
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    console.error(`[PDF Processor] Erro ao processar RAG:`, errorMessage);
+    // Não lança erro aqui para não quebrar o processamento principal
+  }
 
   // Gera resumo e sugestão de nome usando LLM
   const summarizeResult = await summarizePdf(
@@ -71,7 +86,7 @@ export async function processPdfAndSaveMetadata(
   // Atualiza o metadata no banco
   try {
     console.log(`[PDF Processor] Salvando metadata no banco de dados`);
-    await fileRepository.updateMetadata(fileId, newMetadata);
+  await fileRepository.updateMetadata(fileId, newMetadata);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
     console.error(`[PDF Processor] Erro ao salvar metadata:`, errorMessage);
