@@ -9,6 +9,7 @@ import cors from 'cors';
 import { caseRoutes } from './src/routes/caseRoutes';
 import { chatRoutes } from './src/routes/chatRoutes';
 import { fileRoutes } from './src/routes/fileRoutes';
+import { adminRoutes } from './src/routes/adminRoutes';
 import { fileProcessingWorker } from './src/workers/fileProcessingWorker';
 
 const app = express();
@@ -40,6 +41,8 @@ app.use('/cases', caseRoutes);
 app.use('/chats', chatRoutes);
 // Registra as rotas de arquivos
 app.use('/cases', fileRoutes);
+// Registra as rotas de admin (dashboard BullMQ)
+app.use('/admin', adminRoutes);
 
 app.get('/health', (req: Request, res: Response) => {
   res.status(200).json({
