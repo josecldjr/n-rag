@@ -8,7 +8,15 @@ Responda de forma clara, concisa e útil.`;
   }
 
   const documentsContext = contextDocuments
-    .map((doc, index) => `[Documento ${index + 1}]\n${doc}`)
+    .map((doc) => {
+      // Extrai o nome do arquivo do formato: "[TIPO] Arquivo: nome\nConteúdo: ..."
+      const fileNameMatch = doc.match(/Arquivo:\s*([^\n]+)/);
+      const fileName = fileNameMatch && fileNameMatch[1] 
+        ? fileNameMatch[1].trim() 
+        : 'Documento';
+      
+      return `[${fileName}]\n${doc}`;
+    })
     .join('\n\n');
 
   return `Você é um assistente útil que ajuda os usuários com suas perguntas.
