@@ -1,6 +1,6 @@
 import { injectable, inject } from 'inversify';
-import { PrismaClient } from '../../generated/prisma/client';
-import { File } from '../entities/file';
+import { PrismaClient, Prisma } from '../../generated/prisma/client';
+import { File, FileMetadata } from '../entities/file';
 import { TYPES } from '../container/types';
 
 @injectable()
@@ -10,20 +10,58 @@ export class FileRepository {
     private readonly prisma: PrismaClient,
   ) {}
 
+  private prismaFileToFile(prismaFile: {
+    id: string;
+    name: string;
+    suggestedName: string;
+    content: string;
+    summary: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    caseId: string;
+    metadata: Prisma.JsonValue | null;
+    type: string;
+  }): File {
+    return {
+      ...prismaFile,
+      metadata: prismaFile.metadata as FileMetadata | null,
+      type: prismaFile.type as File['type'],
+    };
+  }
+
   async findById(id: string): Promise<File | null> {
-    return this.prisma.file.findUnique({ where: { id } });
+    const prismaFile = await this.prisma.file.findUnique({ where: { id } });
+    return prismaFile ? this.prismaFileToFile(prismaFile) : null;
   }
 
   async findAllByCase(caseId: string): Promise<File[]> {
-    return this.prisma.file.findMany({ where: { caseId } });
+    const prismaFiles = await this.prisma.file.findMany({ where: { caseId } });
+    return prismaFiles.map((file) => this.prismaFileToFile(file));
   }
 
   async create(data: Omit<File, 'id' | 'createdAt' | 'updatedAt'>): Promise<File> {
-    return this.prisma.file.create({ data });
+    const prismaFile = await this.prisma.file.create({
+      data: {
+        ...data,
+        metadata: data.metadata as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return this.prismaFileToFile(prismaFile);
+  }
+
+  async updateMetadata(id: string, metadata: FileMetadata | null): Promise<File> {
+    const prismaFile = await this.prisma.file.update({
+      where: { id },
+      data: {
+        metadata: metadata as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return this.prismaFileToFile(prismaFile);
   }
 
   async delete(id: string): Promise<File> {
-    return this.prisma.file.delete({ where: { id } });
+    const prismaFile = await this.prisma.file.delete({ where: { id } });
+    return this.prismaFileToFile(prismaFile);
   }
 }
 

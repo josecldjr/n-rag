@@ -1,8 +1,9 @@
 import { inject, injectable } from 'inversify';
-import { File } from '../../entities/file';
+import { File, FileType } from '../../entities/file';
 import { FileRepository } from '../../repositories/fileRepository';
 import { CaseRepository } from '../../repositories/caseRepository';
 import { IFileStorage } from '../../interfaces/fileStorage';
+import { addFileProcessingJob } from '../../queues/fileProcessingQueue';
 import { TYPES } from '../../container/types';
 
 export interface UploadFileInput {
@@ -58,14 +59,56 @@ export class UploadFileUseCase {
       summary = `Arquivo ${fileName} armazenado em ${storageKey}`;
     }
 
+    // Define o tipo de arquivo com base no contentType
+    const fileType: FileType = (() => {
+      if (contentType?.startsWith('text/')) return FileType.TEXT;
+      if (contentType === 'application/json') return FileType.TEXT;
+      if (contentType === 'application/pdf') return FileType.PDF;
+      if (contentType?.startsWith('image/')) return FileType.IMAGE;
+      if (contentType?.startsWith('video/')) return FileType.VIDEO;
+      if (contentType?.startsWith('audio/')) return FileType.AUDIO;
+      if (
+        contentType ===
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      ) {
+        return FileType.DOCUMENT;
+      }
+      if (
+        contentType ===
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      ) {
+        return FileType.EXCEL;
+      }
+      return FileType.OTHER;
+    })();
+
     // Cria o registro do arquivo no banco de dados
     const newFile = await this.fileRepository.create({
       caseId,
       name: fileName,
-      suggestedName: '', // Vazio por enquanto conforme solicitado
+      suggestedName: '',
       content: fileContent,
       summary,
+      type: fileType,
+      metadata: {
+        pageCount: 0,
+        pages: {},
+      },
     });
+
+    // Adiciona job na fila de processamento de arquivos
+    try {
+      await addFileProcessingJob({
+        fileId: newFile.id,
+        caseId,
+        fileType,
+        filePath: storageKey,
+      });
+      console.log(`[UploadFileUseCase] Job adicionado à fila para arquivo: ${fileName}`);
+    } catch (error) {
+      // Log do erro mas não falha o upload
+      console.error(`[UploadFileUseCase] Erro ao adicionar job à fila:`, error);
+    }
 
     return newFile;
   }

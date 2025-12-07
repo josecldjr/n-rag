@@ -9,6 +9,7 @@ import cors from 'cors';
 import { caseRoutes } from './src/routes/caseRoutes';
 import { chatRoutes } from './src/routes/chatRoutes';
 import { fileRoutes } from './src/routes/fileRoutes';
+import { fileProcessingWorker } from './src/workers/fileProcessingWorker';
 
 const app = express();
 // Habilita CORS para o frontend
@@ -52,6 +53,9 @@ async function start() {
     await prisma.$connect();
     console.log('Conectado ao PostgreSQL com Prisma');
 
+    // Inicializa o worker de processamento de arquivos
+    console.log('Worker de processamento de arquivos iniciado');
+
     app.listen(PORT, () => {
       console.log(`Servidor rodando na porta ${PORT}`);
     });
@@ -60,6 +64,19 @@ async function start() {
     process.exit(1);
   }
 }
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('Encerrando worker de processamento de arquivos...');
+  await fileProcessingWorker.close();
+  process.exit(0);
+});
+
+process.on('SIGINT', async () => {
+  console.log('Encerrando worker de processamento de arquivos...');
+  await fileProcessingWorker.close();
+  process.exit(0);
+});
 
 void start();
 
