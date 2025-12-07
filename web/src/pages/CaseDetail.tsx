@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useCase } from '../hooks/caseHooks';
 import { useChatsByCase } from '../hooks/chatHooks';
 import Chat from '../components/Chat';
+import FilesList from '../components/FilesList';
+import FileUploadZone from '../components/FileUploadZone';
 
 const CaseDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,6 +21,8 @@ const CaseDetail: React.FC = () => {
   return (
     <div>
       <h1 className="text-3xl font-bold mb-4">{caseData.name}</h1>
+      <FilesList caseId={id!} />
+      <FileUploadZone caseId={id!} />
       {isLoadingChats ? (
         <div className="h-96 bg-slate-200 flex items-center justify-center rounded">
           <span className="text-gray-500">Carregando chat...</span>

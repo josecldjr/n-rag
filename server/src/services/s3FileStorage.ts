@@ -1,9 +1,9 @@
+import 'dotenv/config';
 import { injectable } from 'inversify';
 import { randomUUID } from 'crypto';
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { IFileStorage } from '../interfaces/fileStorage';
-
 @injectable()
 export class S3FileStorage implements IFileStorage {
   private readonly s3Client: S3Client;
@@ -11,7 +11,7 @@ export class S3FileStorage implements IFileStorage {
   private readonly region: string;
 
   constructor() {
-    this.bucketName = process.env.AWS_S3_BUCKET_NAME || '';
+    this.bucketName = process.env.AWS_S3_BUCKET || '';
     this.region = process.env.AWS_REGION || 'us-east-1';
 
     if (!this.bucketName) {
