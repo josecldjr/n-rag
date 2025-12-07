@@ -59,6 +59,30 @@ export class FileRepository {
     return this.prismaFileToFile(prismaFile);
   }
 
+  async updateSummaryAndName(
+    id: string,
+    summary: string | null,
+    suggestedName: string | null,
+  ): Promise<File> {
+    const updateData: {
+      summary: string | null;
+      suggestedName?: string;
+    } = {
+      summary,
+    };
+
+    // Só atualiza suggestedName se uma sugestão foi fornecida
+    if (suggestedName !== null) {
+      updateData.suggestedName = suggestedName;
+    }
+
+    const prismaFile = await this.prisma.file.update({
+      where: { id },
+      data: updateData,
+    });
+    return this.prismaFileToFile(prismaFile);
+  }
+
   async delete(id: string): Promise<File> {
     const prismaFile = await this.prisma.file.delete({ where: { id } });
     return this.prismaFileToFile(prismaFile);
