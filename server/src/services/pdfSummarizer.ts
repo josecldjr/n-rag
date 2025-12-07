@@ -31,9 +31,8 @@ export interface SummarizeResult {
  */
 async function generateSummaryWithLLM(
   prompt: string,
-  apiKey: string,
 ): Promise<SummarizeResponse> {
-  const model = createLLMModel(apiKey);
+  const model = createLLMModel();
   
   // Usa withStructuredOutput para garantir resposta estruturada
   const structuredModel = model.withStructuredOutput(SummarizeResponseSchema, {
@@ -66,8 +65,7 @@ export async function summarizePdf(
   currentFileName: string,
   fileId: string,
 ): Promise<SummarizeResult> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  if (!process.env.OPENAI_API_KEY) {
     console.warn('[PDF Summarizer] OPENAI_API_KEY não configurada, pulando sumarização');
     return {
       summary: '',
@@ -93,7 +91,7 @@ export async function summarizePdf(
     const prompt = buildSummarizePrompt(textSample, currentFileName);
 
     // Gera resposta usando LangChain structured output
-    const response = await generateSummaryWithLLM(prompt, apiKey);
+    const response = await generateSummaryWithLLM(prompt);
 
     // Normaliza a resposta
     const result = normalizeSummarizeResponse(response);

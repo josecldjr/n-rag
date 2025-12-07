@@ -2,8 +2,14 @@ import { ChatOpenAI } from '@langchain/openai';
 
 /**
  * Cria instância do modelo LLM
+ * Lê a API key diretamente da variável de ambiente OPENAI_API_KEY
  */
-export function createLLMModel(apiKey: string): ChatOpenAI {
+export function createLLMModel(): ChatOpenAI {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY não está configurada nas variáveis de ambiente');
+  }
+
   return new ChatOpenAI({
     modelName: 'gpt-4o-mini',
     temperature: 0.7,
