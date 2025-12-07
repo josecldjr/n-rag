@@ -18,12 +18,12 @@ export class CreateCaseUseCase {
   ) {}
 
   async execute(input: CreateCaseInput): Promise<Case> {
-    // Cria o case
+    // Create the case
     const newCase = await this.caseRepository.create({
       name: input.name,
     });
 
-    // Cria automaticamente um chat associado ao case
+    // Automatically create a chat associated with the case
     await this.chatRepository.create({
       caseId: newCase.id,
     });

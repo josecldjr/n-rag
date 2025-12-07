@@ -24,7 +24,7 @@ export function useSendChatMessage() {
     mutationFn: ({ chatId, content }: { chatId: string; content: string }) =>
       sendChatMessage(chatId, content),
     onSuccess: (_data, variables) => {
-      // Invalida e refaz a query de mensagens após enviar
+      // Invalidate and refetch the messages query after sending
       queryClient.invalidateQueries({ queryKey: ['chatMessages', variables.chatId] });
     },
   });

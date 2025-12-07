@@ -1,6 +1,6 @@
 import { File as FileType } from '../types/File';
 
-// URL base da API, usar variável de ambiente se disponível
+// Base API URL, use environment variable if available
 const BASE_URL = process.env.REACT_APP_API_URL ?? 'http://localhost:3001';
 
 export interface UploadFileParams {
@@ -23,12 +23,12 @@ export async function uploadFile({ caseId, file, fileName, contentType }: Upload
   const response = await fetch(`${BASE_URL}/cases/${caseId}/files`, {
     method: 'POST',
     body: formData,
-    // Não definir Content-Type aqui, o browser vai definir automaticamente com boundary
+    // Don't set Content-Type here, browser will set it automatically with boundary
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({ message: 'Erro ao fazer upload do arquivo' }));
-    throw new Error(errorData.message || `Erro na requisição: ${response.status}`);
+    const errorData = await response.json().catch(() => ({ message: 'Error uploading file' }));
+    throw new Error(errorData.message || `Request error: ${response.status}`);
   }
 
   return (await response.json()) as FileType;
@@ -43,7 +43,7 @@ export async function getFilesByCase(caseId: string): Promise<FileType[]> {
   });
 
   if (!response.ok) {
-    throw new Error(`Erro na requisição: ${response.status}`);
+    throw new Error(`Request error: ${response.status}`);
   }
 
   return (await response.json()) as FileType[];

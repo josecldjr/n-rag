@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 export const caseIdParamSchema = z.object({
-  caseId: z.string().uuid('ID do case deve ser um UUID válido'),
+  caseId: z.string().uuid('Case ID must be a valid UUID'),
 });
 
 export const uploadFileBodySchema = z.object({
-  fileName: z.string().min(1, 'O nome do arquivo é obrigatório'),
+  fileName: z.string().min(1, 'File name is required'),
   contentType: z.string().optional(),
 });
 

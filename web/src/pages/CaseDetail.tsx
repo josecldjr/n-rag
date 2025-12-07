@@ -11,11 +11,11 @@ const CaseDetail: React.FC = () => {
   const { data: caseData, isLoading, error } = useCase(id);
   const { data: chats, isLoading: isLoadingChats } = useChatsByCase(id);
 
-  if (isLoading) return <p>Carregando...</p>;
+  if (isLoading) return <p>Loading...</p>;
   if (error) return null;
   if (!caseData) return null;
 
-  // Pega o primeiro chat do case (sempre existe um, criado automaticamente)
+  // Get the first chat of the case (there is always one, created automatically)
   const chat = chats && chats.length > 0 ? chats[0] : null;
 
   return (
@@ -25,13 +25,13 @@ const CaseDetail: React.FC = () => {
       <FileUploadZone caseId={id!} />
       {isLoadingChats ? (
         <div className="h-96 bg-slate-200 flex items-center justify-center rounded">
-          <span className="text-gray-500">Carregando chat...</span>
+          <span className="text-gray-500">Loading chat...</span>
         </div>
       ) : chat ? (
         <Chat chatId={chat.id} />
       ) : (
         <div className="h-96 bg-slate-200 flex items-center justify-center rounded">
-          <span className="text-gray-500">Chat não encontrado</span>
+          <span className="text-gray-500">Chat not found</span>
       </div>
       )}
     </div>

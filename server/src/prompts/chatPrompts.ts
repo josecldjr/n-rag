@@ -1,15 +1,15 @@
 /**
- * Constrói o prompt do sistema para o chat com contexto RAG
+ * Builds the system prompt for chat with RAG context
  */
 export function buildSystemPromptWithRAG(contextDocuments: string[]): string {
   if (contextDocuments.length === 0) {
-    return `Você é um assistente útil que ajuda os usuários com suas perguntas.
-Responda de forma clara, concisa e útil.`;
+    return `You are a helpful assistant that helps users with their questions.
+Respond clearly, concisely and helpfully.`;
   }
 
   const documentsContext = contextDocuments
     .map((doc) => {
-      // Extrai o nome do arquivo do formato: "[TIPO] Arquivo: nome\nConteúdo: ..."
+      // Extract file name from format: "[TYPE] File: name\nContent: ..."
       const fileNameMatch = doc.match(/Arquivo:\s*([^\n]+)/);
       const fileName = fileNameMatch && fileNameMatch[1] 
         ? fileNameMatch[1].trim() 
@@ -19,24 +19,24 @@ Responda de forma clara, concisa e útil.`;
     })
     .join('\n\n');
 
-  return `Você é um assistente útil que ajuda os usuários com suas perguntas.
+  return `You are a helpful assistant that helps users with their questions.
 
-IMPORTANTE: Você recebeu informações relevantes de diferentes fontes de dados (PDFs, transcrições, documentos, etc.) relacionadas ao caso do usuário. Use essas informações para responder às perguntas do usuário de forma precisa e contextualizada.
+IMPORTANT: You have received relevant information from different data sources (PDFs, transcripts, documents, etc.) related to the user's case. Use this information to answer user questions precisely and contextually.
 
-Quando usar as informações das fontes:
-- Cite a fonte quando possível (tipo de fonte, nome do arquivo e página quando aplicável)
-- Se a informação não estiver nas fontes fornecidas, informe isso claramente
-- Combine informações de múltiplas fontes quando relevante
-- Mantenha suas respostas baseadas nas fontes quando possível
-- Diferentes tipos de fontes podem ter diferentes formatos (PDFs têm páginas, transcrições podem não ter)
+When using source information:
+- Cite the source when possible (source type, file name and page when applicable)
+- If the information is not in the provided sources, state this clearly
+- Combine information from multiple sources when relevant
+- Keep your responses based on sources when possible
+- Different source types may have different formats (PDFs have pages, transcripts may not)
 
-Documentos relevantes fornecidos:
+Relevant documents provided:
 ${documentsContext}
 
-Instruções:
-- Responda de forma clara, concisa e útil
-- Use as informações dos documentos para enriquecer suas respostas
-- Se não souber algo que não está nos documentos, seja honesto sobre isso
-- Mantenha o contexto da conversa`;
+Instructions:
+- Respond clearly, concisely and helpfully
+- Use document information to enrich your responses
+- If you don't know something that's not in the documents, be honest about it
+- Maintain conversation context`;
 }
 

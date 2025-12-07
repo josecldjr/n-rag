@@ -42,7 +42,7 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
     const files = Array.from(e.target.files || []);
     if (files.length > 0) {
       await uploadFiles(files);
-      // Limpa o input para permitir selecionar o mesmo arquivo novamente
+      // Clear the input to allow selecting the same file again
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -55,14 +55,14 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
       id: `${Date.now()}-${Math.random()}-${file.name}`,
     }));
 
-    // Adiciona arquivos ao conjunto de uploads em progresso
+    // Add files to the set of uploads in progress
     setUploadingFiles((prev) => {
       const newSet = new Set(prev);
       filesToUpload.forEach((f) => newSet.add(f.id));
       return newSet;
     });
 
-    // Faz upload de cada arquivo
+    // Upload each file
     const uploadPromises = filesToUpload.map(async ({ file, id }) => {
       try {
         await uploadMutation.mutateAsync({
@@ -71,12 +71,12 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
           fileName: file.name,
           contentType: file.type,
         });
-        toast.success(`Arquivo "${file.name}" enviado com sucesso!`);
+        toast.success(`File "${file.name}" uploaded successfully!`);
       } catch (error) {
-        toast.error(`Erro ao enviar "${file.name}"`);
+        toast.error(`Error uploading "${file.name}"`);
         console.error('Erro no upload:', error);
       } finally {
-        // Remove do conjunto de uploads em progresso
+        // Remove from the set of uploads in progress
         setUploadingFiles((prev) => {
           const newSet = new Set(prev);
           newSet.delete(id);
@@ -146,7 +146,7 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
                 ></path>
               </svg>
               <p className="text-gray-600 font-medium">
-                Enviando {uploadingFiles.size} arquivo(s)...
+                Uploading {uploadingFiles.size} file(s)...
               </p>
             </>
           ) : (
@@ -166,11 +166,11 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
                 />
               </svg>
               <p className="text-sm text-gray-600 mb-2">
-                <span className="font-semibold text-blue-600">Clique para fazer upload</span> ou
-                arraste arquivos aqui
+                <span className="font-semibold text-blue-600">Click to upload</span> or
+                drag files here
               </p>
               <p className="text-xs text-gray-500">
-                Suporta múltiplos arquivos (máx. 10MB por arquivo)
+                Supports multiple files (max. 10MB per file)
               </p>
             </>
           )}

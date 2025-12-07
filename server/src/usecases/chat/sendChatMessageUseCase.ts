@@ -26,10 +26,10 @@ export class SendChatMessageUseCase {
     @inject(TYPES.ChatMessageRepository)
     private readonly chatMessageRepository: ChatMessageRepository,
   ) {
-    // Inicializa o serviço LLM com a API key do ambiente
+    // Initialize LLM service with environment API key
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      throw new Error('OPENAI_API_KEY não está configurada');
+      throw new Error('OPENAI_API_KEY is not configured');
     }
     this.llmService = new ChatLLMService(apiKey);
   }
@@ -37,40 +37,40 @@ export class SendChatMessageUseCase {
   async execute(input: SendChatMessageInput): Promise<SendChatMessageOutput> {
     const { chatId, content } = input;
 
-    // Verifica se o chat existe
+    // Check if chat exists
     const chat = await this.chatRepository.findById(chatId);
     if (!chat) {
-      throw new Error('Chat não encontrado');
+      throw new Error('Chat not found');
     }
 
-    // Busca o histórico de mensagens do chat
+    // Fetch chat message history
     const history = await this.chatMessageRepository.findAllByChat(chatId);
 
-    // Busca documentos relevantes usando RAG
+    // Search relevant documents using RAG
     const ragMatches = await searchRelevantDocuments(content, chat.caseId);
     
-    // Extrai conteúdo dos documentos para contexto
+    // Extract document content for context
     const ragContext = ragMatches.map((match) => {
       const pageInfo = match.page !== null ? ` (Página ${match.page})` : '';
       const sourceInfo = `[${match.sourceType}]`;
-      return `${sourceInfo} Arquivo: ${match.fileName}${pageInfo}\nConteúdo: ${match.content}`;
+      return `${sourceInfo} File: ${match.fileName}${pageInfo}\nContent: ${match.content}`;
     });
 
-    // Persiste a mensagem do usuário
+    // Persist user message
     const userMessage = await this.chatMessageRepository.create({
       chatId,
       role: 'user',
       content,
     });
 
-    // Gera resposta do LLM baseado no histórico + nova mensagem + contexto RAG
+    // Generate LLM response based on history + new message + RAG context
     const assistantContent = await this.llmService.generateResponse(
       history,
       content,
       ragContext,
     );
 
-    // Persiste a resposta do assistente
+    // Persist assistant response
     const assistantMessage = await this.chatMessageRepository.create({
       chatId,
       role: 'assistant',

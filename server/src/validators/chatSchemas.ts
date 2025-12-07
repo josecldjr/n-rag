@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 export const chatIdParamSchema = z.object({
-  chatId: z.string().uuid('ID do chat deve ser um UUID válido'),
+  chatId: z.string().uuid('Chat ID must be a valid UUID'),
 });
 
 export const sendMessageBodySchema = z.object({
-  content: z.string().min(1, 'O conteúdo da mensagem não pode estar vazio'),
+  content: z.string().min(1, 'Message content cannot be empty'),
 });
 
 export const caseIdParamSchema = z.object({
-  caseId: z.string().uuid('ID do case deve ser um UUID válido'),
+  caseId: z.string().uuid('Case ID must be a valid UUID'),
 });
 

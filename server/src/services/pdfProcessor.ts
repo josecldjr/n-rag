@@ -17,35 +17,35 @@ export async function processPdfAndSaveMetadata(
   filePath: string,
 ): Promise<void> {
   if (!fileId || !filePath) {
-    throw new Error('fileId e filePath são obrigatórios');
+    throw new Error('fileId and filePath are required');
   }
 
-  console.log(`[PDF Processor] Iniciando processamento do arquivo ${fileId}`);
+  console.log(`[PDF Processor] Starting file processing ${fileId}`);
 
   const fileRepository = container.get<FileRepository>(TYPES.FileRepository);
   const fileStorage = container.get<IFileStorage>(TYPES.FileStorage);
 
-  // Verifica se o arquivo existe no banco
+  // Check if file exists in database
   const file = await fileRepository.findById(fileId);
   if (!file) {
-    throw new Error(`Arquivo com ID ${fileId} não encontrado no banco de dados`);
+    throw new Error(`File with ID ${fileId} not found in database`);
   }
 
-  // Baixa o arquivo do storage
+  // Download file from storage
   let pdfBytes: Buffer;
   try {
-    console.log(`[PDF Processor] Baixando arquivo do storage: ${filePath}`);
+    console.log(`[PDF Processor] Downloading file from storage: ${filePath}`);
     pdfBytes = await fileStorage.downloadFile(filePath);
     
     if (!pdfBytes || pdfBytes.length === 0) {
-      throw new Error('Arquivo baixado está vazio');
+      throw new Error('Downloaded file is empty');
   }
 
-    console.log(`[PDF Processor] Arquivo baixado com sucesso. Tamanho: ${pdfBytes.length} bytes`);
+    console.log(`[PDF Processor] File baixado com sucesso. Tamanho: ${pdfBytes.length} bytes`);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[PDF Processor] Erro ao baixar arquivo:`, errorMessage);
-    throw new Error(`Falha ao baixar arquivo do storage: ${errorMessage}`);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[PDF Processor] Error downloading file:`, errorMessage);
+    throw new Error(`Failed to download file from storage: ${errorMessage}`);
   }
 
   // Extrai dados do PDF
@@ -60,9 +60,9 @@ export async function processPdfAndSaveMetadata(
       file.caseId,
     );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[PDF Processor] Erro ao processar RAG:`, errorMessage);
-    // Não lança erro aqui para não quebrar o processamento principal
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[PDF Processor] Error processing RAG:`, errorMessage);
+    // Don't throw error here to not break main processing
   }
 
   // Gera resumo e sugestão de nome usando LLM
@@ -88,9 +88,9 @@ export async function processPdfAndSaveMetadata(
     console.log(`[PDF Processor] Salvando metadata no banco de dados`);
   await fileRepository.updateMetadata(fileId, newMetadata);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[PDF Processor] Erro ao salvar metadata:`, errorMessage);
-    throw new Error(`Falha ao salvar metadata: ${errorMessage}`);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[PDF Processor] Error saving metadata:`, errorMessage);
+    throw new Error(`Failed to save metadata: ${errorMessage}`);
   }
 
   // Atualiza summary e suggestedName
@@ -102,12 +102,12 @@ export async function processPdfAndSaveMetadata(
       summarizeResult.suggestedName,
     );
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[PDF Processor] Erro ao atualizar resumo e nome:`, errorMessage);
-    // Não lança erro aqui para não quebrar o processamento se apenas a sumarização falhar
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[PDF Processor] Error updating summary and name:`, errorMessage);
+    // Don't throw error here to not break processing if only summarization fails
   }
 
-  console.log(`[PDF Processor] Processamento concluído com sucesso para arquivo ${fileId}`);
+  console.log(`[PDF Processor] Processing completed successfully for file ${fileId}`);
 }
 
 

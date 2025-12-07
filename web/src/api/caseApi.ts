@@ -1,12 +1,12 @@
 import { Case } from '../types/Case';
 
-// URL base da API, usar variável de ambiente se disponível
+// Base API URL, use environment variable if available
 const BASE_URL = process.env.REACT_APP_API_URL ?? 'http://localhost:3001';
 
-// Função utilitária para lidar com erros
+// Utility function to handle errors
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE_URL}${endpoint}`, {
-    // Desabilita cache para evitar respostas 304 Not Modified
+    // Disable cache to avoid 304 Not Modified responses
     cache: 'no-store',
     headers: {
       'Content-Type': 'application/json',
@@ -16,7 +16,7 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    throw new Error(`Erro na requisição: ${response.status}`);
+    throw new Error(`Request error: ${response.status}`);
   }
 
   return (await response.json()) as T;

@@ -2,7 +2,7 @@ import { OpenAIEmbeddings } from '@langchain/openai';
 import { getPineconeIndex } from '../utils/pineconeUtils';
 import { SourceType } from '../types/chunk';
 
-const TOP_K = 5; // Número de resultados mais relevantes
+const TOP_K = 5; // Number of most relevant results
 
 export interface RAGMatch {
   content: string;
@@ -14,7 +14,7 @@ export interface RAGMatch {
 }
 
 /**
- * Busca documentos relevantes no Pinecone usando RAG
+ * Search relevant documents in Pinecone using RAG
  */
 export async function searchRelevantDocuments(
   query: string,
@@ -22,18 +22,18 @@ export async function searchRelevantDocuments(
   topK: number = TOP_K,
 ): Promise<RAGMatch[]> {
   try {
-    // Verifica se Pinecone está configurado
+    // Check if Pinecone is configured
     if (!process.env.PINECONE_API_KEY || !process.env.PINECONE_INDEX) {
-      console.warn('[RAG Search] Pinecone não configurado, retornando resultados vazios');
+      console.warn('[RAG Search] Pinecone not configured, returning empty results');
       return [];
     }
 
     if (!process.env.OPENAI_API_KEY) {
-      console.warn('[RAG Search] OPENAI_API_KEY não configurada, retornando resultados vazios');
+      console.warn('[RAG Search] OPENAI_API_KEY not configured, returning empty results');
       return [];
     }
 
-    // Gera embedding da query
+    // Generate query embedding
     const embeddings = new OpenAIEmbeddings({
       openAIApiKey: process.env.OPENAI_API_KEY,
       modelName: 'text-embedding-3-small',
@@ -41,7 +41,7 @@ export async function searchRelevantDocuments(
 
     const queryEmbedding = await embeddings.embedQuery(query);
 
-    // Busca no Pinecone usando namespace do caseId (namespace já garante isolamento por case)
+    // Search in Pinecone using caseId namespace (namespace already ensures case isolation)
     const index = getPineconeIndex();
     const queryResponse = await index.namespace(caseId).query({
       vector: queryEmbedding,
@@ -49,7 +49,7 @@ export async function searchRelevantDocuments(
       includeMetadata: true,
     });
 
-    // Converte resultados para formato RAGMatch
+    // Convert results to RAGMatch format
     const matches: RAGMatch[] = [];
     
     for (const match of queryResponse.matches || []) {
@@ -68,14 +68,14 @@ export async function searchRelevantDocuments(
       });
     }
 
-    console.log(`[RAG Search] Encontrados ${matches.length} documentos relevantes para a query`);
+    console.log(`[RAG Search] Found ${matches.length} relevant documents for the query`);
 
     return matches;
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[RAG Search] Erro ao buscar documentos:`, errorMessage);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[RAG Search] Error searching documents:`, errorMessage);
     
-    // Retorna array vazio em caso de erro (não quebra o chat)
+    // Return empty array on error (doesn't break the chat)
     return [];
   }
 }

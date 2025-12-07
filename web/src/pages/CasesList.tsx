@@ -7,7 +7,7 @@ const CasesList: React.FC = () => {
   const navigate = useNavigate();
   const { data: cases, isLoading, error } = useCases();
 
-  if (isLoading) return <p>Carregando...</p>;
+  if (isLoading) return <p>Loading...</p>;
   if (error) return null;
 
   return (
@@ -18,7 +18,7 @@ const CasesList: React.FC = () => {
           className="px-4 py-2 bg-blue-600 text-white rounded"
           onClick={() => navigate('/cases/new')}
         >
-          Novo Case
+          New Case
         </button>
       </div>
       <CasesTable cases={cases ?? []} />

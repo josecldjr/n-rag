@@ -20,7 +20,7 @@ export class ChatLLMService {
   }
 
   /**
-   * Converte mensagens do banco de dados para o formato do LangChain
+   * Convert database messages to LangChain format
    */
   private convertToLangChainMessages(messages: ChatMessage[]) {
     return messages.map((msg) => {
@@ -29,13 +29,13 @@ export class ChatLLMService {
       } else if (msg.role === 'assistant') {
         return new AIMessage(msg.content);
       }
-      // Fallback para outros tipos de role
+      // Fallback for other role types
       return new HumanMessage(msg.content);
     });
   }
 
   /**
-   * Gera resposta do LLM baseado no histórico de mensagens
+   * Generate LLM response based on message history
    */
   async generateResponse(
     history: ChatMessage[],
@@ -44,8 +44,8 @@ export class ChatLLMService {
   ): Promise<string> {
     const langChainMessages: BaseMessage[] = this.convertToLangChainMessages(history);
     
-    // Adiciona prompt do sistema com contexto RAG se fornecido
-    // Verifica se já existe um SystemMessage para não duplicar
+    // Add system prompt with RAG context if provided
+    // Check if SystemMessage already exists to avoid duplication
     const hasSystemMessage = langChainMessages.some(
       (msg) => msg instanceof SystemMessage,
     );
@@ -55,7 +55,7 @@ export class ChatLLMService {
       langChainMessages.unshift(new SystemMessage(systemPrompt));
     }
     
-    // Adiciona a nova mensagem do usuário
+    // Add the new user message
     langChainMessages.push(new HumanMessage(userMessage));
 
     const response = await this.model.invoke(langChainMessages);

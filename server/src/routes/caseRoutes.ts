@@ -16,7 +16,7 @@ router.get('/', async (_req: Request, res: Response) => {
     const cases = await usecase.execute();
     res.json(cases);
   } catch (error) {
-    res.status(500).json({ message: 'Erro ao listar casos' });
+    res.status(500).json({ message: 'Error listing cases' });
   }
 });
 
@@ -25,7 +25,7 @@ router.get('/:id', async (req: Request, res: Response) => {
 
   if (!parseParams.success) {
     return res.status(400).json({
-      message: 'Parâmetros inválidos',
+      message: 'Invalid parameters',
       issues: parseParams.error.flatten(),
     });
   }
@@ -37,12 +37,12 @@ router.get('/:id', async (req: Request, res: Response) => {
     const item = await usecase.execute({ id });
 
     if (!item) {
-      return res.status(404).json({ message: 'Case não encontrado' });
+      return res.status(404).json({ message: 'Case not found' });
     }
 
     res.json(item);
   } catch (error) {
-    res.status(500).json({ message: 'Erro ao buscar caso' });
+    res.status(500).json({ message: 'Error fetching case' });
   }
 });
 
@@ -51,7 +51,7 @@ router.post('/', async (req: Request, res: Response) => {
 
   if (!parseBody.success) {
     return res.status(400).json({
-      message: 'Dados inválidos',
+      message: 'Invalid data',
       issues: parseBody.error.flatten(),
     });
   }
@@ -63,7 +63,7 @@ router.post('/', async (req: Request, res: Response) => {
     const created = await usecase.execute({ name });
     res.status(201).json(created);
   } catch (error) {
-    res.status(500).json({ message: 'Erro ao criar caso' });
+    res.status(500).json({ message: 'Error creating case' });
   }
 });
 
@@ -73,7 +73,7 @@ router.put('/:id', async (req: Request, res: Response) => {
 
   if (!parseParams.success || !parseBody.success) {
     return res.status(400).json({
-      message: 'Dados inválidos',
+      message: 'Invalid data',
       issues: {
         params: !parseParams.success ? parseParams.error.flatten() : null,
         body: !parseBody.success ? parseBody.error.flatten() : null,
@@ -91,7 +91,7 @@ router.put('/:id', async (req: Request, res: Response) => {
     );
     res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: 'Erro ao atualizar caso' });
+    res.status(500).json({ message: 'Error updating case' });
   }
 });
 
@@ -100,7 +100,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
 
   if (!parseParams.success) {
     return res.status(400).json({
-      message: 'Parâmetros inválidos',
+      message: 'Invalid parameters',
       issues: parseParams.error.flatten(),
     });
   }
@@ -112,7 +112,7 @@ router.delete('/:id', async (req: Request, res: Response) => {
     const deleted = await usecase.execute({ id });
     res.json(deleted);
   } catch (error) {
-    res.status(500).json({ message: 'Erro ao remover caso' });
+    res.status(500).json({ message: 'Error removing case' });
   }
 });
 

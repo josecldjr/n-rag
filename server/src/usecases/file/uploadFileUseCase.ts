@@ -27,39 +27,39 @@ export class UploadFileUseCase {
   async execute(input: UploadFileInput): Promise<File> {
     const { caseId, file, fileName, contentType } = input;
 
-    // Verifica se o case existe
+    // Check if the case exists
     const caseData = await this.caseRepository.findById(caseId);
     if (!caseData) {
-      throw new Error('Case não encontrado');
+      throw new Error('Case not found');
     }
 
-    // Faz upload do arquivo para o storage (S3)
+    // Upload file to storage (S3)
     const storageKey = await this.fileStorage.uploadFile(file, fileName, contentType);
 
-    // Lê o conteúdo do arquivo para armazenar no banco
-    // Para arquivos de texto, podemos ler diretamente
-    // Para outros tipos, podemos armazenar apenas a referência
+    // Read file content to store in database
+    // For text files, we can read directly
+    // For other types, we can store only the reference
     let fileContent = '';
     let summary = '';
 
     try {
-      // Tenta ler como texto se for um tipo de texto
+      // Try to read as text if it's a text type
       if (contentType?.startsWith('text/') || contentType === 'application/json') {
         fileContent = file.toString('utf-8');
-        // Gera um resumo simples (primeiras 200 caracteres)
+        // Generate a simple summary (first 200 characters)
         summary = fileContent.substring(0, 200).replace(/\n/g, ' ').trim();
       } else {
-        // Para arquivos binários, armazena apenas a referência
+        // For binary files, store only the reference
         fileContent = `[Arquivo binário: ${fileName}]`;
         summary = `Arquivo ${fileName} armazenado em ${storageKey}`;
       }
     } catch (error) {
-      // Se não conseguir ler como texto, trata como binário
+      // If can't read as text, treat as binary
       fileContent = `[Arquivo binário: ${fileName}]`;
       summary = `Arquivo ${fileName} armazenado em ${storageKey}`;
     }
 
-    // Define o tipo de arquivo com base no contentType
+    // Define file type based on contentType
     const fileType: FileType = (() => {
       if (contentType?.startsWith('text/')) return FileType.TEXT;
       if (contentType === 'application/json') return FileType.TEXT;
@@ -82,7 +82,7 @@ export class UploadFileUseCase {
       return FileType.OTHER;
     })();
 
-    // Cria o registro do arquivo no banco de dados
+    // Create file record in database
     const newFile = await this.fileRepository.create({
       caseId,
       name: fileName,
@@ -103,7 +103,7 @@ export class UploadFileUseCase {
       },
     });
 
-    // Adiciona job na fila de processamento de arquivos
+    // Add job to file processing queue
     try {
       await addFileProcessingJob({
         fileId: newFile.id,
@@ -111,10 +111,10 @@ export class UploadFileUseCase {
         fileType,
         filePath: storageKey,
       });
-      console.log(`[UploadFileUseCase] Job adicionado à fila para arquivo: ${fileName}`);
+      console.log(`[UploadFileUseCase] Job added to queue for file: ${fileName}`);
     } catch (error) {
-      // Log do erro mas não falha o upload
-      console.error(`[UploadFileUseCase] Erro ao adicionar job à fila:`, error);
+      // Log error but don't fail the upload
+      console.error(`[UploadFileUseCase] Error adding job to queue:`, error);
     }
 
     return newFile;

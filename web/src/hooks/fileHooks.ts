@@ -15,9 +15,9 @@ export function useUploadFile() {
   return useMutation({
     mutationFn: (params: UploadFileParams) => uploadFile(params),
     onSuccess: (_data, variables) => {
-      // Invalida e refaz a query de arquivos do case após upload
+      // Invalidate and refetch the case files query after upload
       queryClient.invalidateQueries({ queryKey: ['files', 'case', variables.caseId] });
-      // Também invalida a query do case para atualizar dados relacionados
+      // Also invalidate the case query to update related data
       queryClient.invalidateQueries({ queryKey: ['case', variables.caseId] });
     },
   });

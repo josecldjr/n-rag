@@ -8,7 +8,7 @@ import { FileRepository } from '../repositories/fileRepository';
 
 const router = Router();
 
-// Configuração do multer para processar arquivos em memória
+// Multer configuration to process files in memory
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -16,14 +16,14 @@ const upload = multer({
   },
 });
 
-// POST /cases/:caseId/files - Upload de arquivo
+// POST /cases/:caseId/files - File upload
 router.post('/:caseId/files', upload.single('file'), async (req: Request, res: Response) => {
   const parseParams = caseIdParamSchema.safeParse(req.params);
   const parseBody = uploadFileBodySchema.safeParse(req.body);
 
   if (!parseParams.success || !parseBody.success) {
     return res.status(400).json({
-      message: 'Dados inválidos',
+      message: 'Invalid data',
       issues: {
         params: !parseParams.success ? parseParams.error.flatten() : null,
         body: !parseBody.success ? parseBody.error.flatten() : null,
@@ -34,7 +34,7 @@ router.post('/:caseId/files', upload.single('file'), async (req: Request, res: R
   // Verifica se o arquivo foi enviado
   if (!req.file) {
     return res.status(400).json({
-      message: 'Arquivo não fornecido',
+      message: 'File not provided',
     });
   }
 
@@ -55,17 +55,17 @@ router.post('/:caseId/files', upload.single('file'), async (req: Request, res: R
     if (error instanceof Error && error.message === 'Case não encontrado') {
       return res.status(404).json({ message: error.message });
     }
-    res.status(500).json({ message: 'Erro ao fazer upload do arquivo' });
+    res.status(500).json({ message: 'Error uploading file' });
   }
 });
 
-// GET /cases/:caseId/files - Lista arquivos de um case
+// GET /cases/:caseId/files - List files of a case
 router.get('/:caseId/files', async (req: Request, res: Response) => {
   const parseParams = caseIdParamSchema.safeParse(req.params);
 
   if (!parseParams.success) {
     return res.status(400).json({
-      message: 'Parâmetros inválidos',
+      message: 'Invalid parameters',
       issues: parseParams.error.flatten(),
     });
   }
@@ -77,7 +77,7 @@ router.get('/:caseId/files', async (req: Request, res: Response) => {
     const files = await fileRepository.findAllByCase(caseId);
     res.json(files);
   } catch (error) {
-    res.status(500).json({ message: 'Erro ao buscar arquivos do case' });
+    res.status(500).json({ message: 'Error fetching case files' });
   }
 });
 
