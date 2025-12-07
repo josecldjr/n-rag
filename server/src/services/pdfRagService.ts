@@ -1,5 +1,5 @@
 import { OpenAIEmbeddings } from '@langchain/openai';
-import { ChunkWithMetadata } from '../types/chunk';
+import { ChunkWithMetadata, SourceType } from '../types/chunk';
 import { getPineconeIndex } from '../utils/pineconeUtils';
 
 const CHUNK_SIZE = 1000;
@@ -125,6 +125,7 @@ function createChunksFromPages(
           fileId,
           fileName,
           caseId,
+          sourceType: SourceType.PDF,
         });
       }
     });
@@ -179,19 +180,28 @@ async function storeInPinecone(
         return null;
       }
 
-      const vectorId = `${chunk.fileId}_page${chunk.page}_chunk${chunk.chunkIndex}`;
+      // Gera ID único baseado no tipo de fonte
+      const pageSuffix = chunk.page !== null ? `_page${chunk.page}` : '';
+      const vectorId = `${chunk.fileId}${pageSuffix}_chunk${chunk.chunkIndex}`;
       
+      const metadata: Record<string, string | number> = {
+        fileId: chunk.fileId,
+        fileName: chunk.fileName,
+        caseId: chunk.caseId,
+        chunkIndex: chunk.chunkIndex,
+        content: chunk.content,
+        sourceType: chunk.sourceType,
+      };
+
+      // Adiciona page apenas se não for null (Pinecone não aceita null)
+      if (chunk.page !== null) {
+        metadata.page = chunk.page;
+      }
+
       return {
         id: vectorId,
         values: embedding,
-        metadata: {
-          fileId: chunk.fileId,
-          fileName: chunk.fileName,
-          page: chunk.page,
-          caseId: chunk.caseId,
-          chunkIndex: chunk.chunkIndex,
-          content: chunk.content,
-        },
+        metadata,
       };
     })
     .filter((vector): vector is NonNullable<typeof vector> => vector !== null);

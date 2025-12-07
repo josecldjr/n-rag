@@ -3,6 +3,7 @@ import { ChatMessage } from '../../entities/chatMessage';
 import { ChatRepository } from '../../repositories/chatRepository';
 import { ChatMessageRepository } from '../../repositories/chatMessageRepository';
 import { ChatLLMService } from '../../services/chatLLMService';
+import { searchRelevantDocuments } from '../../services/ragSearchService';
 import { TYPES } from '../../container/types';
 
 export interface SendChatMessageInput {
@@ -45,6 +46,16 @@ export class SendChatMessageUseCase {
     // Busca o histórico de mensagens do chat
     const history = await this.chatMessageRepository.findAllByChat(chatId);
 
+    // Busca documentos relevantes usando RAG
+    const ragMatches = await searchRelevantDocuments(content, chat.caseId);
+    
+    // Extrai conteúdo dos documentos para contexto
+    const ragContext = ragMatches.map((match) => {
+      const pageInfo = match.page !== null ? ` (Página ${match.page})` : '';
+      const sourceInfo = `[${match.sourceType}]`;
+      return `${sourceInfo} Arquivo: ${match.fileName}${pageInfo}\nConteúdo: ${match.content}`;
+    });
+
     // Persiste a mensagem do usuário
     const userMessage = await this.chatMessageRepository.create({
       chatId,
@@ -52,8 +63,12 @@ export class SendChatMessageUseCase {
       content,
     });
 
-    // Gera resposta do LLM baseado no histórico + nova mensagem
-    const assistantContent = await this.llmService.generateResponse(history, content);
+    // Gera resposta do LLM baseado no histórico + nova mensagem + contexto RAG
+    const assistantContent = await this.llmService.generateResponse(
+      history,
+      content,
+      ragContext,
+    );
 
     // Persiste a resposta do assistente
     const assistantMessage = await this.chatMessageRepository.create({

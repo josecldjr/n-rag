@@ -1,6 +1,12 @@
 import { ChatOpenAI } from '@langchain/openai';
 import { ChatMessage } from '../entities/chatMessage';
-import { HumanMessage, AIMessage } from '@langchain/core/messages';
+import {
+  HumanMessage,
+  AIMessage,
+  SystemMessage,
+  BaseMessage,
+} from '@langchain/core/messages';
+import { buildSystemPromptWithRAG } from '../prompts/chatPrompts';
 
 export class ChatLLMService {
   private readonly model: ChatOpenAI;
@@ -31,8 +37,23 @@ export class ChatLLMService {
   /**
    * Gera resposta do LLM baseado no histórico de mensagens
    */
-  async generateResponse(history: ChatMessage[], userMessage: string): Promise<string> {
-    const langChainMessages = this.convertToLangChainMessages(history);
+  async generateResponse(
+    history: ChatMessage[],
+    userMessage: string,
+    ragContext?: string[],
+  ): Promise<string> {
+    const langChainMessages: BaseMessage[] = this.convertToLangChainMessages(history);
+    
+    // Adiciona prompt do sistema com contexto RAG se fornecido
+    // Verifica se já existe um SystemMessage para não duplicar
+    const hasSystemMessage = langChainMessages.some(
+      (msg) => msg instanceof SystemMessage,
+    );
+    
+    if (ragContext && ragContext.length > 0 && !hasSystemMessage) {
+      const systemPrompt = buildSystemPromptWithRAG(ragContext);
+      langChainMessages.unshift(new SystemMessage(systemPrompt));
+    }
     
     // Adiciona a nova mensagem do usuário
     langChainMessages.push(new HumanMessage(userMessage));
