@@ -1,5 +1,5 @@
 import React from 'react';
-import { File } from '../types/File';
+import { File, ProcessingStatus } from '../types/File';
 
 interface FileCardProps {
   file: File;
@@ -83,6 +83,33 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
     );
   };
 
+  const getStatusIcon = (status: ProcessingStatus): React.ReactNode => {
+    const icons: Record<ProcessingStatus, React.ReactNode> = {
+      [ProcessingStatus.PENDING]: (
+        <svg className="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+        </svg>
+      ),
+      [ProcessingStatus.STARTED]: (
+        <svg className="w-4 h-4 text-blue-500 animate-spin" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+        </svg>
+      ),
+      [ProcessingStatus.FINISHED]: (
+        <svg className="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+        </svg>
+      ),
+      [ProcessingStatus.ERROR]: (
+        <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+        </svg>
+      ),
+    };
+
+    return icons[status];
+  };
+
   const formatDate = (dateString: string): string => {
     return new Date(dateString).toLocaleDateString('pt-BR', {
       day: '2-digit',
@@ -96,10 +123,14 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
 
   return (
     <div className="flex-shrink-0 w-48 h-48 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col items-center justify-between group relative" style={{ overflow: 'visible' }}>
+      {/* Status Icon - positioned absolutely in top right */}
+      <div className="absolute top-2 right-2">
+        {getStatusIcon(file.processingData.status)}
+      </div>
       <div className="flex flex-col items-center justify-center flex-1 w-full min-w-0 overflow-hidden">
         {getFileIcon(file.name)}
         <div className="mt-2 w-full min-w-0 relative">
-          <p 
+          <p
             className="text-sm font-medium text-gray-900 text-center line-clamp-2 break-words overflow-hidden text-ellipsis px-1"
             style={{
               wordBreak: 'break-word',

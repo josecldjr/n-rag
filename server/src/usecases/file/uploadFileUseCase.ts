@@ -1,5 +1,5 @@
 import { inject, injectable } from 'inversify';
-import { File, FileType } from '../../entities/file';
+import { File, FileType, ProcessingStatus } from '../../entities/file';
 import { FileRepository } from '../../repositories/fileRepository';
 import { CaseRepository } from '../../repositories/caseRepository';
 import { IFileStorage } from '../../interfaces/fileStorage';
@@ -93,6 +93,13 @@ export class UploadFileUseCase {
       metadata: {
         pageCount: 0,
         pages: {},
+      },
+      processingData: {
+        status: ProcessingStatus.PENDING,
+        progress: 0,
+        error: null,
+        startedAt: null,
+        completedAt: null,
       },
     });
 

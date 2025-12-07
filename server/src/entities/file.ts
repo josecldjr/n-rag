@@ -9,6 +9,22 @@ export interface File {
   caseId: string;
   metadata: FileMetadata | null;
   type: FileType;
+  processingData: ProcessingData
+}
+
+export enum ProcessingStatus {
+  PENDING = 'pending',
+  STARTED = 'started',
+  FINISHED = 'finished',
+  ERROR = 'error',
+}
+
+export interface ProcessingData {
+  status: ProcessingStatus;
+  progress: number;
+  error: string | null;
+  startedAt: Date | null;
+  completedAt: Date | null;
 }
 
 export interface FileMetadata {

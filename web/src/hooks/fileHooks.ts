@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadFile, getFilesByCase, UploadFileParams } from '../api/fileApi';
-import { File } from '../types/File';
 
 export function useFilesByCase(caseId: string | undefined) {
   return useQuery({

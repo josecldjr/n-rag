@@ -1,6 +1,6 @@
 import { injectable, inject } from 'inversify';
 import { PrismaClient, Prisma } from '../../generated/prisma/client';
-import { File, FileMetadata } from '../entities/file';
+import { File, FileMetadata, ProcessingData } from '../entities/file';
 import { TYPES } from '../container/types';
 
 @injectable()
@@ -20,11 +20,13 @@ export class FileRepository {
     updatedAt: Date;
     caseId: string;
     metadata: Prisma.JsonValue | null;
+    processingData: Prisma.JsonValue | null;
     type: string;
   }): File {
     return {
       ...prismaFile,
       metadata: prismaFile.metadata as FileMetadata | null,
+      processingData: prismaFile.processingData as unknown as ProcessingData,
       type: prismaFile.type as File['type'],
     };
   }
@@ -44,6 +46,7 @@ export class FileRepository {
       data: {
         ...data,
         metadata: data.metadata as unknown as Prisma.InputJsonValue,
+        processingData: data.processingData as unknown as Prisma.InputJsonValue,
       },
     });
     return this.prismaFileToFile(prismaFile);
@@ -79,6 +82,16 @@ export class FileRepository {
     const prismaFile = await this.prisma.file.update({
       where: { id },
       data: updateData,
+    });
+    return this.prismaFileToFile(prismaFile);
+  }
+
+  async updateProcessingData(id: string, processingData: ProcessingData): Promise<File> {
+    const prismaFile = await this.prisma.file.update({
+      where: { id },
+      data: {
+        processingData: processingData as unknown as Prisma.InputJsonValue,
+      },
     });
     return this.prismaFileToFile(prismaFile);
   }

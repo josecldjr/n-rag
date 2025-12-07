@@ -26,6 +26,7 @@ model File {
   case   Case   @relation(fields: [caseId], references: [id]) 
   type    FileType
   metadata Json?
+  processingData Json? @default("{\"status\": \"pending\", \"error\": null, \"startedAt\": null, \"completedAt\": null}")
 }
 
 enum FileType {
