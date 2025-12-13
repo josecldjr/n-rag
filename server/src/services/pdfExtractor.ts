@@ -1,29 +1,34 @@
 import { PDFDocument } from 'pdf-lib';
 
 /**
- * Carrega a classe PDFParse do módulo pdf-parse
+ * Carrega a função pdf-parse do módulo de forma lazy (somente quando necessário)
  */
-function loadPdfParse() {
+let pdfParseCache: ((buffer: Buffer) => Promise<any>) | null = null;
+
+function loadPdfParse(): (buffer: Buffer) => Promise<any> {
+  if (pdfParseCache) {
+    return pdfParseCache;
+  }
+
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const pdfParseModule = require('pdf-parse');
     
-    if (!pdfParseModule.PDFParse) {
-      throw new Error('PDFParse não encontrado no módulo pdf-parse');
+    if (typeof pdfParseModule !== 'function') {
+      throw new Error(`pdf-parse não é uma função válida. Tipo recebido: ${typeof pdfParseModule}`);
     }
     
-    if (typeof pdfParseModule.PDFParse !== 'function') {
-      throw new Error('PDFParse não é uma classe válida');
-    }
-    
-    return pdfParseModule.PDFParse;
+    pdfParseCache = pdfParseModule;
+    // TypeScript não consegue inferir que pdfParseCache não é null aqui
+    // mas sabemos que é porque acabamos de atribuir
+    return pdfParseCache as (buffer: Buffer) => Promise<any>;
   } catch (error) {
-    console.error('[PDF Extractor] Erro ao carregar pdf-parse:', error);
-    throw new Error('Falha ao carregar módulo pdf-parse. Verifique se está instalado.');
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error('[PDF Extractor] Erro ao carregar pdf-parse:', errorMessage);
+    console.error('[PDF Extractor] Stack:', error instanceof Error ? error.stack : 'N/A');
+    throw new Error(`Falha ao carregar módulo pdf-parse. Verifique se está instalado. Erro: ${errorMessage}`);
   }
 }
-
-const PDFParse = loadPdfParse();
 
 export interface ExtractedPdfData {
   pageCount: number;
@@ -32,60 +37,51 @@ export interface ExtractedPdfData {
 
 /**
  * Extrai texto de páginas usando pdf-parse
+ * Nota: pdf-parse não extrai texto por página individualmente.
+ * Ele retorna todo o texto de uma vez junto com o número de páginas.
  */
 async function extractTextWithPdfParse(
   pdfBytes: Buffer,
 ): Promise<{ pageCount: number; pagesText: { [key: number]: string } }> {
   const pagesText: { [key: number]: string } = {};
   
-  const pdfParser = new PDFParse({
-    data: pdfBytes,
-  });
+  // Carrega pdf-parse de forma lazy
+  const pdfParse = loadPdfParse();
   
-  const textResult = await pdfParser.getText();
+  // Usa a API correta do pdf-parse
+  const data = await pdfParse(pdfBytes);
   
-  if (!textResult || typeof textResult.total !== 'number') {
+  if (!data || typeof data.numpages !== 'number') {
     throw new Error('pdf-parse retornou resultado inválido');
   }
   
-  const pageCount = textResult.total;
+  const pageCount = data.numpages;
   
   if (pageCount <= 0) {
     throw new Error(`Número de páginas inválido: ${pageCount}`);
   }
   
-  // Extrai o texto de cada página
-  if (textResult.pages && Array.isArray(textResult.pages)) {
-    for (const page of textResult.pages) {
-      if (page.num && page.text !== undefined) {
-        pagesText[page.num] = page.text.trim();
-      }
-    }
-  }
+  // pdf-parse não extrai texto por página individualmente
+  // Ele retorna todo o texto de uma vez na propriedade 'text'
+  // Vamos dividir o texto igualmente entre as páginas como aproximação
+  const fullText = data.text || '';
   
-  // Se não conseguiu extrair por páginas, usa o método getPageText
-  if (Object.keys(pagesText).length === 0 && textResult.getPageText) {
-    console.log('[PDF Extractor] Extraindo texto página por página usando getPageText');
+  if (fullText.trim().length > 0) {
+    // Divide o texto em partes iguais para cada página
+    const textLength = fullText.length;
+    const charsPerPage = Math.ceil(textLength / pageCount);
+    
     for (let i = 1; i <= pageCount; i++) {
-      try {
-        const pageText = textResult.getPageText(i);
-        if (pageText !== undefined) {
-          pagesText[i] = pageText.trim();
-        }
-      } catch (error) {
-        console.warn(`[PDF Extractor] Erro ao extrair texto da página ${i}:`, error);
-        pagesText[i] = '';
-      }
+      const start = (i - 1) * charsPerPage;
+      const end = i === pageCount ? textLength : i * charsPerPage;
+      pagesText[i] = fullText.substring(start, end).trim();
+    }
+  } else {
+    // Se não há texto, cria páginas vazias
+    for (let i = 1; i <= pageCount; i++) {
+      pagesText[i] = '';
     }
   }
-  
-  // Se ainda não conseguiu, usa o texto completo na primeira página como fallback
-  if (Object.keys(pagesText).length === 0 && textResult.text) {
-    console.warn('[PDF Extractor] Não foi possível extrair texto por página, usando texto completo');
-    pagesText[1] = textResult.text.trim();
-  }
-  
-  await pdfParser.destroy();
   
   return { pageCount, pagesText };
 }
