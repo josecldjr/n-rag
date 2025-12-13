@@ -5,19 +5,31 @@ interface DropdownMenuProps {
   children: React.ReactNode;
   className?: string;
   align?: 'left' | 'right';
+  closeOnAction?: boolean;
 }
 
 const DropdownMenu: React.FC<DropdownMenuProps> = ({
   trigger,
   children,
   className = '',
-  align = 'right'
+  align = 'right',
+  closeOnAction = true
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const toggleMenu = () => {
     setIsOpen(!isOpen);
+  };
+
+  const closeMenu = () => {
+    setIsOpen(false);
+  };
+
+  const handleItemClick = () => {
+    if (closeOnAction) {
+      closeMenu();
+    }
   };
 
   useEffect(() => {
@@ -48,6 +60,17 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
     }
   });
 
+  // Clone children to add onAction prop
+  const childrenWithAction = React.Children.map(children, (child) => {
+    if (React.isValidElement(child)) {
+      // Add onAction prop to any valid React element
+      return React.cloneElement(child as React.ReactElement<any>, {
+        onAction: handleItemClick,
+      });
+    }
+    return child;
+  });
+
   return (
     <div className={`relative ${className}`} ref={menuRef}>
       {triggerWithClick}
@@ -55,7 +78,7 @@ const DropdownMenu: React.FC<DropdownMenuProps> = ({
       {isOpen && (
         <div className={`absolute top-full ${alignmentClasses} mt-1 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-[100]`}>
           <div className="py-1">
-            {children}
+            {childrenWithAction}
           </div>
         </div>
       )}

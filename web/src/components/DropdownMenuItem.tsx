@@ -3,6 +3,7 @@ import React from 'react';
 interface DropdownMenuItemProps {
   children: React.ReactNode;
   onClick?: () => void;
+  onAction?: () => void;
   className?: string;
   disabled?: boolean;
   danger?: boolean;
@@ -11,6 +12,7 @@ interface DropdownMenuItemProps {
 const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
   children,
   onClick,
+  onAction,
   className = '',
   disabled = false,
   danger = false
@@ -24,6 +26,10 @@ const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
   const handleClick = () => {
     if (!disabled && onClick) {
       onClick();
+    }
+    // Always call onAction if provided (to close the menu)
+    if (onAction) {
+      onAction();
     }
   };
 
