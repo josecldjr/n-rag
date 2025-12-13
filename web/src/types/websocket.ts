@@ -12,8 +12,9 @@ export enum EventType {
   FILE_PROCESSING_STATUS_CHANGED = 'file:processing_status_changed',
   FILE_DELETED = 'file:deleted',
   
-  // Chat events (future)
+  // Chat events
   CHAT_MESSAGE_CREATED = 'chat:message_created',
+  CHAT_MESSAGE_ERROR = 'chat:message_error',
 }
 
 
@@ -57,12 +58,24 @@ export interface ChatMessageCreatedEvent {
   };
 }
 
+export interface ChatMessageErrorEvent {
+  type: EventType.CHAT_MESSAGE_ERROR;
+  data: {
+    chatId: string;
+    caseId: string;
+    messageId: string;
+    role: string;
+    error: string;
+  };
+}
+
 export type WebSocketEvent =
   | CaseEvent
   | FileCreatedEvent
   | FileProcessingStatusChangedEvent
   | FileDeletedEvent
-  | ChatMessageCreatedEvent;
+  | ChatMessageCreatedEvent
+  | ChatMessageErrorEvent;
 
 export interface ClientMessage {
   type: 'subscribe' | 'unsubscribe';

@@ -4,6 +4,7 @@ import { ChatRepository } from '../../repositories/chatRepository';
 import { ChatMessageRepository } from '../../repositories/chatMessageRepository';
 import { ChatLLMService } from '../../services/chatLLMService';
 import { searchRelevantDocuments } from '../../services/ragSearchService';
+import { EventEmitterService } from '../../services/eventEmitterService';
 import { TYPES } from '../../container/types';
 
 export interface SendChatMessageInput {
@@ -25,6 +26,8 @@ export class SendChatMessageUseCase {
     private readonly chatRepository: ChatRepository,
     @inject(TYPES.ChatMessageRepository)
     private readonly chatMessageRepository: ChatMessageRepository,
+    @inject(TYPES.EventEmitterService)
+    private readonly eventEmitterService: EventEmitterService,
   ) {
     // Initialize LLM service with environment API key
     const apiKey = process.env.OPENAI_API_KEY;
@@ -63,19 +66,51 @@ export class SendChatMessageUseCase {
       content,
     });
 
-    // Generate LLM response based on history + new message + RAG context
-    const assistantContent = await this.llmService.generateResponse(
-      history,
-      content,
-      ragContext,
+    // Emit user message event via websocket
+    this.eventEmitterService.emitChatMessageCreated(
+      chatId,
+      chat.caseId,
+      userMessage.id,
+      userMessage.role,
+      userMessage.content,
     );
 
-    // Persist assistant response
-    const assistantMessage = await this.chatMessageRepository.create({
-      chatId,
-      role: 'assistant',
-      content: assistantContent,
-    });
+    let assistantMessage: ChatMessage;
+
+    try {
+      // Generate LLM response based on history + new message + RAG context
+      const assistantContent = await this.llmService.generateResponse(
+        history,
+        content,
+        ragContext,
+      );
+
+      // Persist assistant response
+      assistantMessage = await this.chatMessageRepository.create({
+        chatId,
+        role: 'assistant',
+        content: assistantContent,
+      });
+
+      // Emit assistant message event via websocket
+      this.eventEmitterService.emitChatMessageCreated(
+        chatId,
+        chat.caseId,
+        assistantMessage.id,
+        assistantMessage.role,
+        assistantMessage.content,
+      );
+    } catch (error) {
+      // Emit error event for assistant message failure
+      this.eventEmitterService.emitChatMessageError(
+        chatId,
+        chat.caseId,
+        userMessage.id,
+        'assistant',
+        error instanceof Error ? error.message : 'Unknown error occurred',
+      );
+      throw error;
+    }
 
     return {
       userMessage,

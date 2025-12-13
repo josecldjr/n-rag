@@ -61,7 +61,7 @@ export class WebSocketService {
       }
     });
 
-    // Handle chat events (future)
+    // Handle chat events
     this.redisPubSub.onEvent('chat:events', (event: WebSocketEvent) => {
       if (event.type.startsWith('chat:')) {
         const chatEvent = event as { data: { caseId: string } };

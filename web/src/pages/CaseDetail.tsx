@@ -32,7 +32,7 @@ const CaseDetail: React.FC = () => {
           <span className="text-gray-500">Loading chat...</span>
         </div>
       ) : chat ? (
-        <Chat chatId={chat.id} />
+        <Chat chatId={chat.id} caseId={id!} />
       ) : (
         <div className="h-96 bg-slate-200 flex items-center justify-center rounded">
           <span className="text-gray-500">Chat not found</span>

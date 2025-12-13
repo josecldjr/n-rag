@@ -10,6 +10,7 @@ import {
   FileProcessingStatusChangedEvent,
   FileDeletedEvent,
   ChatMessageCreatedEvent,
+  ChatMessageErrorEvent,
 } from './websocket/eventTypes';
 import { RedisPubSub } from './websocket/redisPubSub';
 
@@ -102,7 +103,7 @@ export class EventEmitterService {
   }
 
   /**
-   * Emit a chat message created event (future)
+   * Emit a chat message created event
    */
   emitChatMessageCreated(
     chatId: string,
@@ -119,6 +120,29 @@ export class EventEmitterService {
         messageId,
         role,
         content,
+      },
+    };
+    this.redisPubSub.publish(event);
+  }
+
+  /**
+   * Emit a chat message error event
+   */
+  emitChatMessageError(
+    chatId: string,
+    caseId: string,
+    messageId: string,
+    role: string,
+    error: string,
+  ): void {
+    const event: ChatMessageErrorEvent = {
+      type: EventType.CHAT_MESSAGE_ERROR,
+      data: {
+        chatId,
+        caseId,
+        messageId,
+        role,
+        error,
       },
     };
     this.redisPubSub.publish(event);
