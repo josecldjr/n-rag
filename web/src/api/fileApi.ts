@@ -1,4 +1,4 @@
-import { File as FileType } from '../types/File';
+import { FileList, FileDetail } from '../types/File';
 
 // Base API URL, use environment variable if available
 const BASE_URL = process.env.REACT_APP_API_URL ?? 'http://localhost:3001';
@@ -10,7 +10,7 @@ export interface UploadFileParams {
   contentType?: string;
 }
 
-export async function uploadFile({ caseId, file, fileName, contentType }: UploadFileParams): Promise<FileType> {
+export async function uploadFile({ caseId, file, fileName, contentType }: UploadFileParams): Promise<FileDetail> {
   const formData = new FormData();
   formData.append('file', file);
   if (fileName) {
@@ -31,10 +31,10 @@ export async function uploadFile({ caseId, file, fileName, contentType }: Upload
     throw new Error(errorData.message || `Request error: ${response.status}`);
   }
 
-  return (await response.json()) as FileType;
+  return (await response.json()) as FileDetail;
 }
 
-export async function getFilesByCase(caseId: string): Promise<FileType[]> {
+export async function getFilesByCase(caseId: string): Promise<FileList[]> {
   const response = await fetch(`${BASE_URL}/cases/${caseId}/files`, {
     cache: 'no-store',
     headers: {
@@ -46,10 +46,10 @@ export async function getFilesByCase(caseId: string): Promise<FileType[]> {
     throw new Error(`Request error: ${response.status}`);
   }
 
-  return (await response.json()) as FileType[];
+  return (await response.json()) as FileList[];
 }
 
-export async function getFileById(caseId: string, fileId: string): Promise<FileType> {
+export async function getFileById(caseId: string, fileId: string): Promise<FileDetail> {
   const response = await fetch(`${BASE_URL}/cases/${caseId}/files/${fileId}`, {
     cache: 'no-store',
     headers: {
@@ -62,10 +62,10 @@ export async function getFileById(caseId: string, fileId: string): Promise<FileT
     throw new Error(errorData.message || `Request error: ${response.status}`);
   }
 
-  return (await response.json()) as FileType;
+  return (await response.json()) as FileDetail;
 }
 
-export async function deleteFile(caseId: string, fileId: string): Promise<FileType> {
+export async function deleteFile(caseId: string, fileId: string): Promise<FileDetail> {
   const response = await fetch(`${BASE_URL}/cases/${caseId}/files/${fileId}`, {
     method: 'DELETE',
   });
@@ -75,6 +75,6 @@ export async function deleteFile(caseId: string, fileId: string): Promise<FileTy
     throw new Error(errorData.message || `Request error: ${response.status}`);
   }
 
-  return (await response.json()) as FileType;
+  return (await response.json()) as FileDetail;
 }
 

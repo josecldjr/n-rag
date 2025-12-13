@@ -77,7 +77,11 @@ router.get('/:caseId/files', async (req: Request, res: Response) => {
   try {
     const fileRepository = container.get<FileRepository>(TYPES.FileRepository);
     const files = await fileRepository.findAllByCase(caseId);
-    res.json(files);
+
+    // Remove metadata from list response for better performance
+    const filesWithoutMetadata = files.map(({ metadata, ...file }) => file);
+
+    res.json(filesWithoutMetadata);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching case files' });
   }

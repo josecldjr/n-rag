@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadFile, getFilesByCase, getFileById, deleteFile, UploadFileParams } from '../api/fileApi';
+import { FileList, FileDetail } from '../types/File';
 
-export function useFilesByCase(caseId: string | undefined) {
+export function useFilesByCase(caseId: string | undefined): ReturnType<typeof useQuery<FileList[]>> {
   return useQuery({
     queryKey: ['files', 'case', caseId],
     queryFn: () => getFilesByCase(caseId!),
@@ -9,7 +10,7 @@ export function useFilesByCase(caseId: string | undefined) {
   });
 }
 
-export function useFileById(caseId: string | undefined, fileId: string | undefined) {
+export function useFileById(caseId: string | undefined, fileId: string | undefined): ReturnType<typeof useQuery<FileDetail>> {
   return useQuery({
     queryKey: ['files', 'detail', caseId, fileId],
     queryFn: () => getFileById(caseId!, fileId!),

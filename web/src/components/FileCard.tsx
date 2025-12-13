@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { File, ProcessingStatus } from '../types/File';
+import { FileList, ProcessingStatus } from '../types/File';
 import DropdownMenu from './DropdownMenu';
 import DropdownMenuItem from './DropdownMenuItem';
 import FileViewerModal from './FileViewerModal';
 import { useDeleteFile } from '../hooks/fileHooks';
 
 interface FileCardProps {
-  file: File;
+  file: FileList;
   caseId: string;
 }
 
@@ -215,7 +215,8 @@ const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
 
       {/* File Viewer Modal */}
       <FileViewerModal
-        file={file}
+        caseId={caseId}
+        fileId={file.id}
         isOpen={isViewerModalOpen}
         onClose={handleCloseModal}
       />
