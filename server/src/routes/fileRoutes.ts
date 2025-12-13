@@ -4,6 +4,7 @@ import { caseIdParamSchema, fileIdParamSchema, uploadFileBodySchema } from '../v
 import { container } from '../container/inversify.config';
 import { TYPES } from '../container/types';
 import { UploadFileUseCase } from '../usecases/file/uploadFileUseCase';
+import { GetFileByIdUseCase } from '../usecases/file/getFileByIdUseCase';
 import { DeleteFileUseCase } from '../usecases/file/deleteFileUseCase';
 import { FileRepository } from '../repositories/fileRepository';
 
@@ -79,6 +80,33 @@ router.get('/:caseId/files', async (req: Request, res: Response) => {
     res.json(files);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching case files' });
+  }
+});
+
+// GET /cases/:caseId/files/:fileId - Get file details
+router.get('/:caseId/files/:fileId', async (req: Request, res: Response) => {
+  const parseParams = caseIdParamSchema.merge(fileIdParamSchema).safeParse(req.params);
+
+  if (!parseParams.success) {
+    return res.status(400).json({
+      message: 'Invalid parameters',
+      issues: parseParams.error.flatten(),
+    });
+  }
+
+  const { fileId } = parseParams.data;
+
+  try {
+    const usecase = container.get<GetFileByIdUseCase>(TYPES.GetFileByIdUseCase);
+    const file = await usecase.execute({ id: fileId });
+
+    if (!file) {
+      return res.status(404).json({ message: 'File not found' });
+    }
+
+    res.json(file);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching file details' });
   }
 });
 

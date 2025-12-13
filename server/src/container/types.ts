@@ -15,6 +15,7 @@ export const TYPES = {
   DeleteCaseUseCase: Symbol.for('DeleteCaseUseCase'),
   SendChatMessageUseCase: Symbol.for('SendChatMessageUseCase'),
   UploadFileUseCase: Symbol.for('UploadFileUseCase'),
+  GetFileByIdUseCase: Symbol.for('GetFileByIdUseCase'),
   DeleteFileUseCase: Symbol.for('DeleteFileUseCase'),
 } as const;
 

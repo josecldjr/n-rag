@@ -1,11 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { uploadFile, getFilesByCase, deleteFile, UploadFileParams } from '../api/fileApi';
+import { uploadFile, getFilesByCase, getFileById, deleteFile, UploadFileParams } from '../api/fileApi';
 
 export function useFilesByCase(caseId: string | undefined) {
   return useQuery({
     queryKey: ['files', 'case', caseId],
     queryFn: () => getFilesByCase(caseId!),
     enabled: !!caseId,
+  });
+}
+
+export function useFileById(caseId: string | undefined, fileId: string | undefined) {
+  return useQuery({
+    queryKey: ['files', 'detail', caseId, fileId],
+    queryFn: () => getFileById(caseId!, fileId!),
+    enabled: !!caseId && !!fileId,
   });
 }
 
