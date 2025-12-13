@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useCase } from '../hooks/caseHooks';
 import { useChatsByCase } from '../hooks/chatHooks';
 import { useCaseWebSocket } from '../hooks/useCaseWebSocket';
@@ -9,6 +9,7 @@ import FileUploadZone from '../components/FileUploadZone';
 
 const CaseDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: caseData, isLoading, error } = useCase(id);
   const { data: chats, isLoading: isLoadingChats } = useChatsByCase(id);
   
@@ -24,7 +25,18 @@ const CaseDetail: React.FC = () => {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-4">{caseData.name}</h1>
+      <div className="flex items-center gap-4 mb-4">
+        <button
+          onClick={() => navigate('/cases')}
+          className="p-2 rounded hover:bg-gray-100 transition-colors"
+          aria-label="Back to cases list"
+        >
+          <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <h1 className="text-3xl font-bold">{caseData.name}</h1>
+      </div>
       <FilesList caseId={id!} />
       <FileUploadZone caseId={id!} />
       {isLoadingChats ? (

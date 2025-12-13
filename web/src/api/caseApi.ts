@@ -43,3 +43,9 @@ export async function updateCase(id: string, data: Partial<Case>): Promise<Case>
     body: JSON.stringify(data),
   });
 }
+
+export async function deleteCase(id: string): Promise<Case> {
+  return request<Case>(`/cases/${id}`, {
+    method: 'DELETE',
+  });
+}
