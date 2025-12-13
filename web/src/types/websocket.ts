@@ -55,6 +55,7 @@ export interface ChatMessageCreatedEvent {
     messageId: string;
     role: string;
     content: string;
+    createdAt: string;
   };
 }
 

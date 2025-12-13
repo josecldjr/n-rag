@@ -73,6 +73,7 @@ export class SendChatMessageUseCase {
       userMessage.id,
       userMessage.role,
       userMessage.content,
+      userMessage.createdAt.toISOString(),
     );
 
     let assistantMessage: ChatMessage;
@@ -99,6 +100,7 @@ export class SendChatMessageUseCase {
         assistantMessage.id,
         assistantMessage.role,
         assistantMessage.content,
+        assistantMessage.createdAt.toISOString(),
       );
     } catch (error) {
       // Emit error event for assistant message failure

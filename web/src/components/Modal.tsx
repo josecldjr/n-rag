@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 
 interface ModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
   title?: string;
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -19,7 +19,7 @@ const Modal: React.FC<ModalProps> = ({
 }) => {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && onClose) {
         onClose();
       }
     };
@@ -49,7 +49,7 @@ const Modal: React.FC<ModalProps> = ({
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
-        onClick={onClose}
+        onClick={onClose ? onClose : undefined}
       />
 
       {/* Modal */}
@@ -62,7 +62,7 @@ const Modal: React.FC<ModalProps> = ({
             )}
             {onClose && (
               <button
-                onClick={onClose}
+                onClick={() => onClose()}
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 aria-label="Fechar modal"
               >

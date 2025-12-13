@@ -111,6 +111,7 @@ export class EventEmitterService {
     messageId: string,
     role: string,
     content: string,
+    createdAt: string,
   ): void {
     const event: ChatMessageCreatedEvent = {
       type: EventType.CHAT_MESSAGE_CREATED,
@@ -120,6 +121,7 @@ export class EventEmitterService {
         messageId,
         role,
         content,
+        createdAt,
       },
     };
     this.redisPubSub.publish(event);
