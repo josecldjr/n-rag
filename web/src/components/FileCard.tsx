@@ -1,13 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { File, ProcessingStatus } from '../types/File';
 import DropdownMenu from './DropdownMenu';
 import DropdownMenuItem from './DropdownMenuItem';
+import FileViewerModal from './FileViewerModal';
 
 interface FileCardProps {
   file: File;
 }
 
 const FileCard: React.FC<FileCardProps> = ({ file }) => {
+  const [isViewerModalOpen, setIsViewerModalOpen] = useState(false);
+
+  const handleOpenFile = () => {
+    setIsViewerModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsViewerModalOpen(false);
+  };
 
   const getFileIcon = (fileName: string): React.ReactNode => {
     const extension = fileName.split('.').pop()?.toLowerCase() || '';
@@ -142,9 +152,7 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
           }
         >
           <DropdownMenuItem
-            onClick={() => {
-              // TODO: Implementar ação de abrir
-            }}
+            onClick={handleOpenFile}
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l2-2a1 1 0 001.414-1.414L11.414 5H9a1 1 0 000 2h.586l-1.293 1.293z" clipRule="evenodd" />
@@ -193,6 +201,13 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
           </div>
         </div>
       )}
+
+      {/* File Viewer Modal */}
+      <FileViewerModal
+        file={file}
+        isOpen={isViewerModalOpen}
+        onClose={handleCloseModal}
+      />
     </div>
   );
 };
