@@ -96,6 +96,26 @@ export class FileRepository {
     return this.prismaFileToFile(prismaFile);
   }
 
+  async updateProcessingStatus(
+    id: string,
+    updates: Partial<ProcessingData>
+  ): Promise<File> {
+    // Primeiro obtém o arquivo atual
+    const currentFile = await this.findById(id);
+    if (!currentFile) {
+      throw new Error(`File with ID ${id} not found`);
+    }
+
+    // Faz merge dos dados existentes com as atualizações
+    const updatedProcessingData: ProcessingData = {
+      ...currentFile.processingData,
+      ...updates,
+    };
+
+    // Atualiza apenas os campos especificados
+    return this.updateProcessingData(id, updatedProcessingData);
+  }
+
   async delete(id: string): Promise<File> {
     const prismaFile = await this.prisma.file.delete({ where: { id } });
     return this.prismaFileToFile(prismaFile);

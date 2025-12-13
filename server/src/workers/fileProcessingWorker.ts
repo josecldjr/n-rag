@@ -5,6 +5,10 @@ import {
   FileProcessingJobData,
 } from '../queues/fileProcessingQueue';
 import { routeFileProcessing } from '../services/fileProcessingRouter';
+import { container } from '../container/inversify.config';
+import { TYPES } from '../container/types';
+import { FileRepository } from '../repositories/fileRepository';
+import { ProcessingStatus } from '../entities/file';
 
 // Cria a conexão Redis compartilhada
 const connection = createRedisConnection();
@@ -19,8 +23,27 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
       `[File Processing] Processando arquivo: (ID: ${fileId}) Tipo: ${fileType}`,
     );
 
+    const fileRepository = container.get<FileRepository>(TYPES.FileRepository);
+
     try {
+      // Atualiza status para STARTED
+      await fileRepository.updateProcessingStatus(fileId, {
+        status: ProcessingStatus.STARTED,
+        progress: 10,
+        error: null,
+        startedAt: new Date(),
+      });
+
+      console.log(`[File Processing] Status atualizado para STARTED: ${fileId}`);
+
       await routeFileProcessing(job.data);
+
+      // Atualiza status para FINISHED
+      await fileRepository.updateProcessingStatus(fileId, {
+        status: ProcessingStatus.FINISHED,
+        progress: 100,
+        completedAt: new Date(),
+      });
 
       console.log(`[File Processing] Arquivo processado com sucesso: ${fileId}`);
 
@@ -31,6 +54,17 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
       };
     } catch (error) {
       console.error(`[File Processing] Erro ao processar arquivo ${fileId}:`, error);
+
+      // Atualiza status para ERROR
+      try {
+        await fileRepository.updateProcessingStatus(fileId, {
+          status: ProcessingStatus.ERROR,
+          error: error instanceof Error ? error.message : 'Unknown error',
+        });
+      } catch (updateError) {
+        console.error(`[File Processing] Erro ao atualizar status de erro:`, updateError);
+      }
+
       throw error;
     }
   },
