@@ -3,13 +3,16 @@ import { File, ProcessingStatus } from '../types/File';
 import DropdownMenu from './DropdownMenu';
 import DropdownMenuItem from './DropdownMenuItem';
 import FileViewerModal from './FileViewerModal';
+import { useDeleteFile } from '../hooks/fileHooks';
 
 interface FileCardProps {
   file: File;
+  caseId: string;
 }
 
-const FileCard: React.FC<FileCardProps> = ({ file }) => {
+const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
   const [isViewerModalOpen, setIsViewerModalOpen] = useState(false);
+  const deleteFileMutation = useDeleteFile();
 
   const handleOpenFile = () => {
     setIsViewerModalOpen(true);
@@ -17,6 +20,16 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
 
   const handleCloseModal = () => {
     setIsViewerModalOpen(false);
+  };
+
+  const handleDeleteFile = async () => {
+    if (window.confirm('Tem certeza que deseja deletar este arquivo?')) {
+      try {
+        await deleteFileMutation.mutateAsync({ caseId, fileId: file.id });
+      } catch (error) {
+        alert('Erro ao deletar arquivo. Tente novamente.');
+      }
+    }
   };
 
   const getFileIcon = (fileName: string): React.ReactNode => {
@@ -161,9 +174,7 @@ const FileCard: React.FC<FileCardProps> = ({ file }) => {
           </DropdownMenuItem>
           <DropdownMenuItem
             danger
-            onClick={() => {
-              // TODO: Implementar ação de deletar
-            }}
+            onClick={handleDeleteFile}
           >
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />

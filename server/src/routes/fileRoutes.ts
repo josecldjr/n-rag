@@ -1,9 +1,10 @@
 import { Router, Request, Response } from 'express';
 import multer from 'multer';
-import { caseIdParamSchema, uploadFileBodySchema } from '../validators/fileSchemas';
+import { caseIdParamSchema, fileIdParamSchema, uploadFileBodySchema } from '../validators/fileSchemas';
 import { container } from '../container/inversify.config';
 import { TYPES } from '../container/types';
 import { UploadFileUseCase } from '../usecases/file/uploadFileUseCase';
+import { DeleteFileUseCase } from '../usecases/file/deleteFileUseCase';
 import { FileRepository } from '../repositories/fileRepository';
 
 const router = Router();
@@ -78,6 +79,31 @@ router.get('/:caseId/files', async (req: Request, res: Response) => {
     res.json(files);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching case files' });
+  }
+});
+
+// DELETE /cases/:caseId/files/:fileId - Delete a file
+router.delete('/:caseId/files/:fileId', async (req: Request, res: Response) => {
+  const parseParams = caseIdParamSchema.merge(fileIdParamSchema).safeParse(req.params);
+
+  if (!parseParams.success) {
+    return res.status(400).json({
+      message: 'Invalid parameters',
+      issues: parseParams.error.flatten(),
+    });
+  }
+
+  const { fileId } = parseParams.data;
+
+  try {
+    const usecase = container.get<DeleteFileUseCase>(TYPES.DeleteFileUseCase);
+    const deleted = await usecase.execute({ id: fileId });
+    res.json(deleted);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'File not found') {
+      return res.status(404).json({ message: error.message });
+    }
+    res.status(500).json({ message: 'Error deleting file' });
   }
 });
 

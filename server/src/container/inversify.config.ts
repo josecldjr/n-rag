@@ -17,6 +17,7 @@ import { UpdateCaseUseCase } from '../usecases/case/updateCaseUseCase';
 import { DeleteCaseUseCase } from '../usecases/case/deleteCaseUseCase';
 import { SendChatMessageUseCase } from '../usecases/chat/sendChatMessageUseCase';
 import { UploadFileUseCase } from '../usecases/file/uploadFileUseCase';
+import { DeleteFileUseCase } from '../usecases/file/deleteFileUseCase';
 
 const container = new Container();
 
@@ -45,6 +46,7 @@ container.bind<UpdateCaseUseCase>(TYPES.UpdateCaseUseCase).to(UpdateCaseUseCase)
 container.bind<DeleteCaseUseCase>(TYPES.DeleteCaseUseCase).to(DeleteCaseUseCase);
 container.bind<SendChatMessageUseCase>(TYPES.SendChatMessageUseCase).to(SendChatMessageUseCase);
 container.bind<UploadFileUseCase>(TYPES.UploadFileUseCase).to(UploadFileUseCase);
+container.bind<DeleteFileUseCase>(TYPES.DeleteFileUseCase).to(DeleteFileUseCase);
 
 export { container };
 

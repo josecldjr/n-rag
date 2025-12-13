@@ -49,3 +49,16 @@ export async function getFilesByCase(caseId: string): Promise<FileType[]> {
   return (await response.json()) as FileType[];
 }
 
+export async function deleteFile(caseId: string, fileId: string): Promise<FileType> {
+  const response = await fetch(`${BASE_URL}/cases/${caseId}/files/${fileId}`, {
+    method: 'DELETE',
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ message: 'Error deleting file' }));
+    throw new Error(errorData.message || `Request error: ${response.status}`);
+  }
+
+  return (await response.json()) as FileType;
+}
+
