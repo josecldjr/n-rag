@@ -63,9 +63,11 @@ export class WebSocketService {
 
     // Handle chat events
     this.redisPubSub.onEvent('chat:events', (event: WebSocketEvent) => {
+      console.log(`[WebSocketService] Received chat event: ${event.type}`);
       if (event.type.startsWith('chat:')) {
         const chatEvent = event as { data: { caseId: string } };
         const caseId = chatEvent.data.caseId;
+        console.log(`[WebSocketService] Broadcasting ${event.type} to case ${caseId}`);
         this.manager.broadcastToCase(caseId, event);
       }
     });

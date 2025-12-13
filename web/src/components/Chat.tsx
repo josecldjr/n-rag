@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useChatMessages, useSendChatMessage, useChatWebSocket } from '../hooks/chatHooks';
 import { useAutoScroll } from '../hooks/useAutoScroll';
 import { usePendingMessages } from '../hooks/usePendingMessages';
@@ -21,6 +21,23 @@ const Chat: React.FC<ChatProps> = ({ chatId, caseId }) => {
   // Use custom hooks for auto-scroll and pending messages
   const { containerRef, messagesEndRef, scrollToBottom, enableAutoScroll, isNearBottom } = useAutoScroll();
   const { allMessages, addPendingMessage, markMessageAsSent, removePendingMessage } = usePendingMessages(chatId, messages);
+
+  // Initial scroll to bottom when messages are first loaded or component mounts
+  const hasScrolledInitialRef = useRef<string | null>(null);
+  useEffect(() => {
+    // Reset scroll flag when chatId changes
+    if (hasScrolledInitialRef.current !== chatId) {
+      hasScrolledInitialRef.current = null;
+    }
+    
+    if (!isLoading && messages.length > 0 && hasScrolledInitialRef.current !== chatId) {
+      // Small delay to ensure DOM is fully rendered
+      setTimeout(() => {
+        scrollToBottom(true);
+        hasScrolledInitialRef.current = chatId;
+      }, 150);
+    }
+  }, [isLoading, messages.length, scrollToBottom, chatId]);
 
   // Auto scroll when real messages change (from server/websocket)
   useEffect(() => {

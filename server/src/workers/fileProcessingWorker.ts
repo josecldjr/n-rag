@@ -80,38 +80,72 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
       );
 
       // Send notification message to chat
+      console.log(`[File Processing] Starting notification process for file ${updatedFile.name} (caseId: ${updatedFile.caseId})`);
+      
       try {
-        const chatRepository = container.get<ChatRepository>(TYPES.ChatRepository);
-        const chatMessageRepository = container.get<ChatMessageRepository>(TYPES.ChatMessageRepository);
+        // Verify container is available
+        if (!container) {
+          throw new Error('Container is not available');
+        }
         
+        // Get repositories from container
+        let chatRepository: ChatRepository;
+        let chatMessageRepository: ChatMessageRepository;
+        
+        try {
+          chatRepository = container.get<ChatRepository>(TYPES.ChatRepository);
+          chatMessageRepository = container.get<ChatMessageRepository>(TYPES.ChatMessageRepository);
+          console.log(`[File Processing] Repositories obtained successfully`);
+        } catch (containerError) {
+          console.error(`[File Processing] Error getting repositories from container:`, containerError);
+          throw containerError;
+        }
+
         // Get the first chat for the case (there's always at least one)
         const chats = await chatRepository.findAllByCase(updatedFile.caseId);
-        if (chats.length > 0) {
+        console.log(`[File Processing] Found ${chats.length} chat(s) for case ${updatedFile.caseId}`);
+        
+        if (chats.length === 0) {
+          console.warn(`[File Processing] No chats found for case ${updatedFile.caseId} - skipping notification`);
+        } else {
           const chat = chats[0];
-          const notificationMessage = `File **${updatedFile.name}** has been processed successfully and is now available for use.`;
-          
-          // Create chat message with role 'assistant'
-          const chatMessage = await chatMessageRepository.create({
-            chatId: chat.id,
-            role: 'assistant',
-            content: notificationMessage,
-          });
+          if (!chat) {
+            console.error(`[File Processing] Chat is null or undefined`);
+          } else {
+            const notificationMessage = `File **${updatedFile.name}** has been processed successfully and is now available for use.`;
+            
+            console.log(`[File Processing] Creating message in chat ${chat.id}`);
+            
+            // Create chat message with role 'assistant'
+            const chatMessage = await chatMessageRepository.create({
+              chatId: chat.id,
+              role: 'assistant',
+              content: notificationMessage,
+            });
 
-          // Emit chat message event via WebSocket
-          eventEmitter.emitChatMessageCreated(
-            chat.id,
-            updatedFile.caseId,
-            chatMessage.id,
-            chatMessage.role,
-            chatMessage.content,
-            chatMessage.createdAt.toISOString(),
-          );
+            console.log(`[File Processing] Message created successfully: ${chatMessage.id}`);
 
-          console.log(`[File Processing] Notification sent to chat ${chat.id} for file ${updatedFile.name}`);
+            // Emit chat message event via WebSocket
+            console.log(`[File Processing] Emitting WebSocket event for message ${chatMessage.id}`);
+            eventEmitter.emitChatMessageCreated(
+              chat.id,
+              updatedFile.caseId,
+              chatMessage.id,
+              chatMessage.role,
+              chatMessage.content,
+              chatMessage.createdAt.toISOString(),
+            );
+
+            console.log(`[File Processing] Notification sent successfully for file ${updatedFile.name}`);
+          }
         }
       } catch (notificationError) {
         // Log error but don't fail the file processing
         console.error(`[File Processing] Error sending notification to chat:`, notificationError);
+        if (notificationError instanceof Error) {
+          console.error(`[File Processing] Error stack:`, notificationError.stack);
+        }
+        // Don't throw - we want file processing to succeed even if notification fails
       }
 
       return {

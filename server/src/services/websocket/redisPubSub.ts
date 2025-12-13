@@ -57,9 +57,15 @@ export class RedisPubSub {
     }
 
     try {
-      this.publisher.publish(channel, JSON.stringify(event));
+      const eventString = JSON.stringify(event);
+      console.log(`[RedisPubSub] Publishing event ${event.type} to channel ${channel}`);
+      this.publisher.publish(channel, eventString);
+      console.log(`[RedisPubSub] Event ${event.type} published successfully`);
     } catch (error) {
       console.error(`[RedisPubSub] Error publishing event to ${channel}:`, error);
+      if (error instanceof Error) {
+        console.error(`[RedisPubSub] Error stack:`, error.stack);
+      }
     }
   }
 

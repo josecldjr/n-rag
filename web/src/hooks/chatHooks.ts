@@ -38,6 +38,7 @@ export function useSendChatMessage() {
 export function useChatWebSocket(chatId: string | undefined, caseId: string | undefined) {
   const queryClient = useQueryClient();
   const clientRef = useRef<ReturnType<typeof getWebSocketClient> | null>(null);
+  const isConnectingRef = useRef(false);
 
   useEffect(() => {
     if (!chatId || !caseId) return;
@@ -45,15 +46,27 @@ export function useChatWebSocket(chatId: string | undefined, caseId: string | un
     const client = getWebSocketClient();
     clientRef.current = client;
 
-    // Ensure connection
-    if (!client.isConnected()) {
-      client.connect().catch((error) => {
-        console.error('[useChatWebSocket] Failed to connect:', error);
-      });
-    }
+    // Ensure connection immediately and wait for it
+    const ensureConnection = async () => {
+      if (isConnectingRef.current) return;
+      
+      if (!client.isConnected()) {
+        isConnectingRef.current = true;
+        try {
+          await client.connect();
+          console.log('[useChatWebSocket] Connected successfully');
+        } catch (error) {
+          console.error('[useChatWebSocket] Failed to connect:', error);
+        } finally {
+          isConnectingRef.current = false;
+        }
+      }
+      
+      // Subscribe to case events (will be queued if not connected yet)
+      client.subscribeToCase(caseId);
+    };
 
-    // Subscribe to case events
-    client.subscribeToCase(caseId);
+    ensureConnection();
 
     // Listen for chat message events
     const unsubscribeChatMessageCreated = client.onEvent(
