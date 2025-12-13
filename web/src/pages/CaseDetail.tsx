@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useCase } from '../hooks/caseHooks';
 import { useChatsByCase } from '../hooks/chatHooks';
+import { useCaseWebSocket } from '../hooks/useCaseWebSocket';
 import Chat from '../components/Chat';
 import FilesList from '../components/FilesList';
 import FileUploadZone from '../components/FileUploadZone';
@@ -10,6 +11,9 @@ const CaseDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { data: caseData, isLoading, error } = useCase(id);
   const { data: chats, isLoading: isLoadingChats } = useChatsByCase(id);
+  
+  // Subscribe to WebSocket events for this case
+  useCaseWebSocket(id);
 
   if (isLoading) return <p>Loading...</p>;
   if (error) return null;

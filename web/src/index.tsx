@@ -8,6 +8,13 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import queryClient from './queryClient';
 import { Toaster } from 'react-hot-toast';
+import { getWebSocketClient } from './services/websocketClient';
+
+// Initialize WebSocket connection
+const wsClient = getWebSocketClient();
+wsClient.connect().catch((error) => {
+  console.error('[App] Failed to initialize WebSocket connection:', error);
+});
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
