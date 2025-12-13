@@ -38,63 +38,63 @@ const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
     // Inline SVG icons for different file types
     const icons: Record<string, React.ReactNode> = {
       pdf: (
-        <svg className="w-12 h-12 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 10h4v2H8v-2zm0 4h4v2H8v-2z" />
         </svg>
       ),
       doc: (
-        <svg className="w-12 h-12 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 10h4v2H8v-2zm0 4h4v2H8v-2z" />
         </svg>
       ),
       docx: (
-        <svg className="w-12 h-12 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 10h4v2H8v-2zm0 4h4v2H8v-2z" />
         </svg>
       ),
       txt: (
-        <svg className="w-12 h-12 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 10h4v2H8v-2zm0 4h4v2H8v-2z" />
         </svg>
       ),
       jpg: (
-        <svg className="w-12 h-12 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
         </svg>
       ),
       jpeg: (
-        <svg className="w-12 h-12 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
         </svg>
       ),
       png: (
-        <svg className="w-12 h-12 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
         </svg>
       ),
       gif: (
-        <svg className="w-12 h-12 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
         </svg>
       ),
       json: (
-        <svg className="w-12 h-12 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 8h4v1H8V8zm0 3h4v1H8v-1zm0 3h4v1H8v-1z" />
         </svg>
       ),
       xml: (
-        <svg className="w-12 h-12 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 8h4v1H8V8zm0 3h4v1H8v-1zm0 3h4v1H8v-1z" />
         </svg>
       ),
       csv: (
-        <svg className="w-12 h-12 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+        <svg className="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
           <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
           <path d="M8 8h4v1H8V8zm0 3h4v1H8v-1zm0 3h4v1H8v-1z" />
         </svg>
@@ -103,7 +103,7 @@ const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
 
     return icons[extension] || (
       // Generic icon for unknown types
-      <svg className="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+      <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
         <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
       </svg>
     );
@@ -148,7 +148,7 @@ const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
   const needsTooltip = file.name.length > 25 || file.name.split(' ').some(word => word.length > 20);
 
   return (
-    <div className="flex-shrink-0 w-48 h-48 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col items-center justify-between group relative overflow-visible">
+    <div className="flex-shrink-0 w-36 h-36 bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow p-3 flex flex-col items-center justify-between group relative overflow-visible">
       {/* Status Icon and Menu Button - positioned absolutely in top right */}
       <div className="absolute top-2 right-2 flex items-center space-x-2">
         {getStatusIcon(file.processingData.status)}
@@ -185,7 +185,7 @@ const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
       </div>
       <div className="flex flex-col items-center justify-center flex-1 w-full min-w-0 overflow-hidden">
         {getFileIcon(file.name)}
-        <div className="mt-2 w-full min-w-0 relative">
+        <div className="mt-1 w-full min-w-0 relative">
           <p
             className="text-sm font-medium text-gray-900 text-center line-clamp-2 break-words overflow-hidden text-ellipsis px-1"
             style={{

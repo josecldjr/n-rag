@@ -107,7 +107,7 @@ const Chat: React.FC<ChatProps> = ({ chatId, caseId }) => {
   }
 
   return (
-    <div className="flex flex-col h-96 bg-white border border-gray-200 rounded-lg shadow-sm">
+    <div className="flex flex-col h-[calc(100vh-25rem)] bg-white border border-gray-200 rounded-lg shadow-sm">
       <ChatHeader isConnected={isConnected} />
 
       <ChatMessagesList

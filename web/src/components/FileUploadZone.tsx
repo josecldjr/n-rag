@@ -95,7 +95,7 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
   const isUploading = uploadingFiles.size > 0 || uploadMutation.isPending;
 
   return (
-    <div className="mb-6">
+    <div className="mb-4">
       <div
         onClick={handleClick}
         onDragEnter={handleDragEnter}
@@ -103,7 +103,7 @@ const FileUploadZone: React.FC<FileUploadZoneProps> = ({ caseId }) => {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`
-          relative border-2 border-dashed rounded-lg p-8 text-center cursor-pointer
+          relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer
           transition-all duration-200
           ${
             isDragging
