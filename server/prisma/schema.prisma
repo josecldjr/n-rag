@@ -10,7 +10,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql" 
+  provider = "postgresql"
 }
 
 model File {
@@ -23,7 +23,7 @@ model File {
   updatedAt DateTime @updatedAt
 
   caseId String
-  case   Case   @relation(fields: [caseId], references: [id]) 
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
   type    FileType
   metadata Json?
   processingData Json? @default("{\"status\": \"pending\", \"error\": null, \"startedAt\": null, \"completedAt\": null}")
@@ -56,7 +56,7 @@ model Chat {
   updatedAt DateTime @updatedAt
 
   caseId String
-  case   Case   @relation(fields: [caseId], references: [id])
+  case   Case   @relation(fields: [caseId], references: [id], onDelete: Cascade)
 
   messages ChatMessage[]
 }

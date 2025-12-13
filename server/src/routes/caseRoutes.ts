@@ -112,6 +112,10 @@ router.delete('/:id', async (req: Request, res: Response) => {
     const deleted = await usecase.execute({ id });
     res.json(deleted);
   } catch (error) {
+    // Prisma throws P2025 when the record to delete does not exist
+    if (typeof error === 'object' && error !== null && 'code' in error && (error as any).code === 'P2025') {
+      return res.status(404).json({ message: 'Case not found' });
+    }
     res.status(500).json({ message: 'Error removing case' });
   }
 });
