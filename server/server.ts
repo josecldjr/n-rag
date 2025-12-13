@@ -28,20 +28,20 @@ const pinecone = new Pinecone({
 
 const index = pinecone.Index(process.env.PINECONE_INDEX!);
 
-// Cria um pool de conexões usando a connection string e passa para o adaptador PrismaPg
+// Creates a connection pool using the connection string and passes it to PrismaPg adapter
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg(pool),
 });
 
-// Registra as rotas de cases
+// Registers case routes
 app.use('/cases', caseRoutes);
-// Registra as rotas de chat
+// Registers chat routes
 app.use('/chats', chatRoutes);
-// Registra as rotas de arquivos
+// Registers file routes
 app.use('/cases', fileRoutes);
-// Registra as rotas de admin (dashboard BullMQ)
+// Registers admin routes (BullMQ dashboard)
 app.use('/admin', adminRoutes);
 
 app.get('/health', (req: Request, res: Response) => {
@@ -54,29 +54,29 @@ app.get('/health', (req: Request, res: Response) => {
 async function start() {
   try {
     await prisma.$connect();
-    console.log('Conectado ao PostgreSQL com Prisma');
+    console.log('Connected to PostgreSQL with Prisma');
 
-    // Inicializa o worker de processamento de arquivos
-    console.log('Worker de processamento de arquivos iniciado');
+    // Initializes file processing worker
+    console.log('File processing worker started');
 
     app.listen(PORT, () => {
-      console.log(`Servidor rodando na porta ${PORT}`);
+      console.log(`Server running on port ${PORT}`);
     });
   } catch (error) {
-    console.error('Erro ao conectar no banco de dados', error);
+    console.error('Error connecting to database', error);
     process.exit(1);
   }
 }
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {
-  console.log('Encerrando worker de processamento de arquivos...');
+  console.log('Shutting down file processing worker...');
   await fileProcessingWorker.close();
   process.exit(0);
 });
 
 process.on('SIGINT', async () => {
-  console.log('Encerrando worker de processamento de arquivos...');
+  console.log('Shutting down file processing worker...');
   await fileProcessingWorker.close();
   process.exit(0);
 });

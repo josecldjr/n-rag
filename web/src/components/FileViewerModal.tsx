@@ -26,7 +26,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
       return (
         <div className="flex items-center justify-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-2 text-gray-600">Carregando detalhes do arquivo...</span>
+          <span className="ml-2 text-gray-600">Loading file details...</span>
         </div>
       );
     }
@@ -34,7 +34,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     if (error) {
       return (
         <div className="text-center text-red-600 py-8">
-          <p>Erro ao carregar detalhes do arquivo</p>
+          <p>Error loading file details</p>
         </div>
       );
     }
@@ -42,7 +42,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     if (!file) {
       return (
         <div className="text-center text-gray-500 py-8">
-          <p>Arquivo não encontrado</p>
+          <p>File not found</p>
         </div>
       );
     }
@@ -50,24 +50,24 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     const tabs = [
       {
         id: 'main',
-        label: 'Principal',
+        label: 'Main',
         content: (
           <div className="space-y-6">
-            {/* Nome do arquivo */}
+            {/* File name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nome do Arquivo
+                File Name
               </label>
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
                 <p className="text-gray-900 font-medium">{file.name}</p>
               </div>
             </div>
 
-            {/* Nome sugerido */}
+            {/* Suggested name */}
             {file.suggestedName && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nome Sugerido
+                  Suggested Name
                 </label>
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
                   <p className="text-gray-700">{file.suggestedName}</p>
@@ -75,11 +75,11 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               </div>
             )}
 
-            {/* Informações técnicas */}
+            {/* Technical information */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Tipo de Arquivo
+                  File Type
                 </label>
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
                   <p className="text-gray-700 capitalize">{file.type.toLowerCase()}</p>
@@ -87,7 +87,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Número de Páginas
+                  Number of Pages
                 </label>
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
                   <p className="text-gray-700">
@@ -97,22 +97,22 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               </div>
             </div>
 
-            {/* Resumo */}
+            {/* Summary */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Resumo
+                Summary
               </label>
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-md min-h-[100px]">
                 <p className="text-gray-700">
-                  {file.summary || 'Resumo não disponível'}
+                  {file.summary || 'Summary not available'}
                 </p>
               </div>
             </div>
 
-            {/* Status de processamento */}
+            {/* Processing status */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Status de Processamento
+                Processing Status
               </label>
               <div className="flex items-center space-x-2">
                 <div className={`w-3 h-3 rounded-full ${
@@ -127,14 +127,14 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               </div>
             </div>
 
-            {/* Conteúdo */}
+            {/* Content */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Conteúdo
+                Content
               </label>
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-md max-h-96 overflow-y-auto">
                 <pre className="text-gray-700 whitespace-pre-wrap text-sm">
-                  {file.content || 'Conteúdo não disponível'}
+                  {file.content || 'Content not available'}
                 </pre>
               </div>
             </div>
@@ -149,31 +149,31 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
             {file.metadata ? (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Informações Técnicas
+                  Technical Information
                 </label>
                 <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
                   <div className="space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Número de páginas:</span>
+                      <span className="text-gray-600">Number of pages:</span>
                       <span className="font-medium">{file.metadata.pageCount}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Tipo de arquivo:</span>
+                      <span className="text-gray-600">File type:</span>
                       <span className="font-medium">{file.type}</span>
                     </div>
                   </div>
                 </div>
 
                 <label className="block text-sm font-medium text-gray-700 mb-2 mt-6">
-                  Conteúdo das Páginas
+                  Page Content
                 </label>
                 <div className="space-y-4 max-h-96 overflow-y-auto">
                   {Object.entries(file.metadata.pages).map(([pageNum, content]) => (
                     <div key={pageNum} className="border border-gray-200 rounded-md p-3">
                       <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-medium text-gray-800">Página {pageNum}</h4>
+                        <h4 className="font-medium text-gray-800">Page {pageNum}</h4>
                         <span className="text-xs text-gray-500">
-                          {content.length} caracteres
+                          {content.length} characters
                         </span>
                       </div>
                       <div className="text-sm text-gray-700 bg-white p-2 rounded border max-h-32 overflow-y-auto">
@@ -185,7 +185,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
               </div>
             ) : (
               <div className="text-center text-gray-500 py-8">
-                <p>Metadata não disponível</p>
+                <p>Metadata not available</p>
               </div>
             )}
           </div>
@@ -200,7 +200,7 @@ const FileViewerModal: React.FC<FileViewerModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Visualizar Arquivo${file ? ` - ${file.name}` : ''}`}
+      title={`View File${file ? ` - ${file.name}` : ''}`}
       size="lg"
     >
       {renderContent()}

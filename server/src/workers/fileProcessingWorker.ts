@@ -10,23 +10,23 @@ import { TYPES } from '../container/types';
 import { FileRepository } from '../repositories/fileRepository';
 import { ProcessingStatus } from '../entities/file';
 
-// Cria a conexão Redis compartilhada
+// Creates shared Redis connection
 const connection = createRedisConnection();
 
-// Cria o worker para processar arquivos
+// Creates worker to process files
 export const fileProcessingWorker = new Worker<FileProcessingJobData>(
   FILE_PROCESSING_QUEUE_NAME,
   async (job: Job<FileProcessingJobData>) => {
     const { fileId, fileType } = job.data;
 
     console.log(
-      `[File Processing] Processando arquivo: (ID: ${fileId}) Tipo: ${fileType}`,
+      `[File Processing] Processing file: (ID: ${fileId}) Type: ${fileType}`,
     );
 
     const fileRepository = container.get<FileRepository>(TYPES.FileRepository);
 
     try {
-      // Atualiza status para STARTED
+      // Updates status to STARTED
       await fileRepository.updateProcessingStatus(fileId, {
         status: ProcessingStatus.STARTED,
         progress: 10,
@@ -34,18 +34,18 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
         startedAt: new Date(),
       });
 
-      console.log(`[File Processing] Status atualizado para STARTED: ${fileId}`);
+      console.log(`[File Processing] Status updated to STARTED: ${fileId}`);
 
       await routeFileProcessing(job.data);
 
-      // Atualiza status para FINISHED
+      // Updates status to FINISHED
       await fileRepository.updateProcessingStatus(fileId, {
         status: ProcessingStatus.FINISHED,
         progress: 100,
         completedAt: new Date(),
       });
 
-      console.log(`[File Processing] Arquivo processado com sucesso: ${fileId}`);
+      console.log(`[File Processing] File processed successfully: ${fileId}`);
 
       return {
         success: true,
@@ -53,16 +53,16 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
         processedAt: new Date().toISOString(),
       };
     } catch (error) {
-      console.error(`[File Processing] Erro ao processar arquivo ${fileId}:`, error);
+      console.error(`[File Processing] Error processing file ${fileId}:`, error);
 
-      // Atualiza status para ERROR
+      // Updates status to ERROR
       try {
         await fileRepository.updateProcessingStatus(fileId, {
           status: ProcessingStatus.ERROR,
           error: error instanceof Error ? error.message : 'Unknown error',
         });
       } catch (updateError) {
-        console.error(`[File Processing] Erro ao atualizar status de erro:`, updateError);
+        console.error(`[File Processing] Error updating error status:`, updateError);
       }
 
       throw error;
@@ -70,24 +70,24 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
   },
   {
     connection,
-    concurrency: 5, // Processa até 5 arquivos simultaneamente
+    concurrency: 5, // Processes up to 5 files simultaneously
     limiter: {
-      max: 10, // Máximo de 10 jobs por período
-      duration: 1000, // Período de 1 segundo
+      max: 10, // Maximum 10 jobs per period
+      duration: 1000, // Period of 1 second
     },
   }
 );
 
-// Event listeners para monitoramento
+// Event listeners for monitoring
 fileProcessingWorker.on('completed', (job) => {
-  console.log(`[File Processing Worker] Job ${job.id} completado`);
+  console.log(`[File Processing Worker] Job ${job.id} completed`);
 });
 
 fileProcessingWorker.on('failed', (job, err) => {
-  console.error(`[File Processing Worker] Job ${job?.id} falhou:`, err?.message);
+  console.error(`[File Processing Worker] Job ${job?.id} failed:`, err?.message);
 });
 
 fileProcessingWorker.on('error', (err) => {
-  console.error('[File Processing Worker] Erro no worker:', err);
+  console.error('[File Processing Worker] Worker error:', err);
 });
 

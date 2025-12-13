@@ -6,7 +6,7 @@ export enum SourceType {
 
 export interface ChunkWithMetadata {
   content: string;
-  page: number | null; // null para fontes sem páginas (ex: transcrições)
+  page: number | null; // null for sources without pages (e.g.: transcriptions)
   chunkIndex: number;
   fileId: string;
   fileName: string;

@@ -33,7 +33,7 @@ router.post('/:caseId/files', upload.single('file'), async (req: Request, res: R
     });
   }
 
-  // Verifica se o arquivo foi enviado
+  // Check if file was sent
   if (!req.file) {
     return res.status(400).json({
       message: 'File not provided',
@@ -54,7 +54,7 @@ router.post('/:caseId/files', upload.single('file'), async (req: Request, res: R
 
     res.status(201).json(file);
   } catch (error) {
-    if (error instanceof Error && error.message === 'Case não encontrado') {
+    if (error instanceof Error && error.message === 'Case not found') {
       return res.status(404).json({ message: error.message });
     }
     res.status(500).json({ message: 'Error uploading file' });

@@ -31,7 +31,7 @@ export interface FileMetadata {
   };
 }
 
-// File sem metadata (usado na listagem)
+// File without metadata (used in listing)
 export interface FileList {
   id: string;
   name: string;
@@ -45,7 +45,7 @@ export interface FileList {
   processingData: ProcessingData;
 }
 
-// File com metadata (usado nos detalhes)
+// File with metadata (used in details)
 export interface FileDetail extends FileList {
   metadata: FileMetadata | null;
 }

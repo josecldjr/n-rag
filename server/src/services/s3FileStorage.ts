@@ -15,10 +15,10 @@ export class S3FileStorage implements IFileStorage {
     this.region = process.env.AWS_REGION || 'us-east-1';
 
     if (!this.bucketName) {
-      throw new Error('AWS_S3_BUCKET_NAME não está configurado');
+      throw new Error('AWS_S3_BUCKET is not configured');
     }
 
-    // Constrói configuração do S3Client
+    // Builds S3Client configuration
     const s3Config: {
       region: string;
       credentials?: { accessKeyId: string; secretAccessKey: string };
@@ -26,14 +26,14 @@ export class S3FileStorage implements IFileStorage {
       region: this.region,
     };
 
-    // Adiciona credenciais apenas se estiverem configuradas
+    // Adds credentials only if configured
     if (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) {
       s3Config.credentials = {
         accessKeyId: process.env.AWS_ACCESS_KEY_ID,
         secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
       };
     }
-    // Se não fornecido, usa credenciais padrão do ambiente (IAM role, etc.)
+    // If not provided, uses default environment credentials (IAM role, etc.)
 
     this.s3Client = new S3Client(s3Config);
   }
@@ -66,10 +66,10 @@ export class S3FileStorage implements IFileStorage {
     const response = await this.s3Client.send(command);
 
     if (!response.Body) {
-      throw new Error(`Arquivo não encontrado: ${filePath}`);
+      throw new Error(`File not found: ${filePath}`);
     }
 
-    // Converte stream para Buffer
+    // Converts stream to Buffer
     const chunks: Uint8Array[] = [];
     const stream = response.Body as any;
 
@@ -113,7 +113,7 @@ export class S3FileStorage implements IFileStorage {
         Key: filePath,
       });
 
-      // Gera URL pré-assinada válida por 1 hora
+      // Generates pre-signed URL valid for 1 hour
       const url = await getSignedUrl(this.s3Client, command, { expiresIn: 3600 });
       return url;
     } catch (error) {
@@ -122,8 +122,8 @@ export class S3FileStorage implements IFileStorage {
   }
 
   /**
-   * Gera uma chave única para o arquivo
-   * Formato: timestamp-uuid-nomeOriginal
+   * Generates a unique key for the file
+   * Format: timestamp-uuid-originalName
    */
   private generateKey(fileName: string): string {
     const timestamp = Date.now();
@@ -133,7 +133,7 @@ export class S3FileStorage implements IFileStorage {
   }
 
   /**
-   * Infere o content type baseado na extensão do arquivo
+   * Infers content type based on file extension
    */
   private getContentType(fileName: string): string {
     const extension = fileName.split('.').pop()?.toLowerCase();

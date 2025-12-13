@@ -74,7 +74,7 @@ export class FileRepository {
       summary,
     };
 
-    // Só atualiza suggestedName se uma sugestão foi fornecida
+    // Only updates suggestedName if a suggestion was provided
     if (suggestedName !== null) {
       updateData.suggestedName = suggestedName;
     }
@@ -100,19 +100,19 @@ export class FileRepository {
     id: string,
     updates: Partial<ProcessingData>
   ): Promise<File> {
-    // Primeiro obtém o arquivo atual
+    // First gets the current file
     const currentFile = await this.findById(id);
     if (!currentFile) {
       throw new Error(`File with ID ${id} not found`);
     }
 
-    // Faz merge dos dados existentes com as atualizações
+    // Merges existing data with updates
     const updatedProcessingData: ProcessingData = {
       ...currentFile.processingData,
       ...updates,
     };
 
-    // Atualiza apenas os campos especificados
+    // Updates only the specified fields
     return this.updateProcessingData(id, updatedProcessingData);
   }
 

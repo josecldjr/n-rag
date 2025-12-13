@@ -15,7 +15,7 @@ const Chat: React.FC<ChatProps> = ({ chatId }) => {
   const { data: messages = [], isLoading, error } = useChatMessages(chatId);
   const sendMessageMutation = useSendChatMessage();
 
-  // Scroll automático para última mensagem
+  // Auto scroll to last message
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -34,33 +34,33 @@ const Chat: React.FC<ChatProps> = ({ chatId }) => {
     try {
       await sendMessageMutation.mutateAsync({ chatId, content });
     } catch (error) {
-      toast.error('Erro ao enviar mensagem. Tente novamente.');
-      setInputValue(content); // Restaura o texto em caso de erro
+      toast.error('Error sending message. Please try again.');
+      setInputValue(content); // Restore text on error
     }
   };
 
   if (error) {
     return (
       <div className="h-64 bg-red-50 flex items-center justify-center rounded border border-red-200">
-        <span className="text-red-600">Erro ao carregar mensagens</span>
+        <span className="text-red-600">Error loading messages</span>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col h-96 bg-white border border-gray-200 rounded-lg shadow-sm">
-      {/* Área de mensagens */}
+      {/* Messages area */}
       <div
         ref={messagesContainerRef}
         className="flex-1 overflow-y-auto p-4 space-y-4"
       >
         {isLoading && messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <span className="text-gray-500">Carregando mensagens...</span>
+            <span className="text-gray-500">Loading messages...</span>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <span className="text-gray-500">Nenhuma mensagem ainda. Comece a conversar!</span>
+            <span className="text-gray-500">No messages yet. Start a conversation!</span>
           </div>
         ) : (
           messages.map((message: ChatMessage) => (
@@ -81,7 +81,7 @@ const Chat: React.FC<ChatProps> = ({ chatId }) => {
                     message.role === 'user' ? 'text-blue-100' : 'text-gray-500'
                   }`}
                 >
-                  {new Date(message.createdAt).toLocaleTimeString('pt-BR', {
+                  {new Date(message.createdAt).toLocaleTimeString('en-US', {
                     hour: '2-digit',
                     minute: '2-digit',
                   })}
@@ -99,7 +99,7 @@ const Chat: React.FC<ChatProps> = ({ chatId }) => {
                   <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
                   <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                 </div>
-                <span className="text-sm text-gray-600">Assistente está digitando...</span>
+                <span className="text-sm text-gray-600">Assistant is typing...</span>
               </div>
             </div>
           </div>
@@ -107,14 +107,14 @@ const Chat: React.FC<ChatProps> = ({ chatId }) => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input de mensagem */}
+      {/* Message input */}
       <div className="border-t border-gray-200 p-4">
         <form onSubmit={handleSend} className="flex space-x-2">
           <input
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Digite sua mensagem..."
+            placeholder="Type your message..."
             disabled={sendMessageMutation.isPending}
             className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
           />
@@ -123,7 +123,7 @@ const Chat: React.FC<ChatProps> = ({ chatId }) => {
             disabled={!inputValue.trim() || sendMessageMutation.isPending}
             className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
           >
-            Enviar
+            Send
           </button>
         </form>
       </div>

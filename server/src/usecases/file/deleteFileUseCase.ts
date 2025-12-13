@@ -16,16 +16,16 @@ export class DeleteFileUseCase {
   ) {}
 
   async execute({ id }: DeleteFileInput): Promise<File> {
-    // Primeiro busca o arquivo para obter o caseId necessário para deletar do Pinecone
+    // First find the file to get the caseId needed to delete from Pinecone
     const file = await this.fileRepository.findById(id);
     if (!file) {
       throw new Error(`File with ID ${id} not found`);
     }
 
-    // Deleta os dados relacionados no Pinecone (chunks e embeddings)
+    // Delete related data in Pinecone (chunks and embeddings)
     await deletePineconeVectorsByFileId(file.caseId, id);
 
-    // Depois deleta o arquivo do banco de dados
+    // Then delete the file from the database
     return this.fileRepository.delete(id);
   }
 }

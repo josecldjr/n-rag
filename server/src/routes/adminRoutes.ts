@@ -6,7 +6,7 @@ import { fileProcessingQueue } from '../queues/fileProcessingQueue';
 
 const router = Router();
 
-// Configura o Bull Board
+// Configures Bull Board
 const serverAdapter = new ExpressAdapter();
 serverAdapter.setBasePath('/admin/queues');
 
@@ -15,8 +15,8 @@ createBullBoard({
   serverAdapter,
 });
 
-// Rota para o dashboard do BullMQ
-// O serverAdapter.getRouter() já retorna um router configurado
+// Route for BullMQ dashboard
+// serverAdapter.getRouter() already returns a configured router
 router.use('/queues', serverAdapter.getRouter());
 
 export { router as adminRoutes };

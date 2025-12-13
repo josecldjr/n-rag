@@ -7,7 +7,7 @@ const CHUNK_OVERLAP = 200;
 const BATCH_SIZE = 100;
 
 /**
- * Quebra texto em chunks usando estratégia recursiva com separadores hierárquicos
+ * Splits text into chunks using recursive strategy with hierarchical separators
  */
 function splitTextRecursively(
   text: string,
@@ -23,7 +23,7 @@ function splitTextRecursively(
     }
 
     if (separators.length === 0) {
-      // Sem separadores: divide por caracteres
+      // No separators: divide by characters
       const result: string[] = [];
       for (let i = 0; i < text.length; i += chunkSize - chunkOverlap) {
         result.push(text.slice(i, i + chunkSize));
@@ -35,7 +35,7 @@ function splitTextRecursively(
     const remainingSeparators = separators.slice(1);
 
     if (!separator) {
-      // Sem separador: divide por caracteres
+      // No separator: divide by characters
       const result: string[] = [];
       for (let i = 0; i < text.length; i += chunkSize - chunkOverlap) {
         result.push(text.slice(i, i + chunkSize));
@@ -44,7 +44,7 @@ function splitTextRecursively(
     }
 
     if (separator === '') {
-      // Último separador: divide por caracteres
+      // Last separator: divide by characters
       const result: string[] = [];
       for (let i = 0; i < text.length; i += chunkSize - chunkOverlap) {
         result.push(text.slice(i, i + chunkSize));
@@ -66,11 +66,11 @@ function splitTextRecursively(
       } else {
         if (currentChunk) {
           currentChunks.push(currentChunk);
-          // Adiciona overlap
+          // Add overlap
           const overlapText = currentChunk.slice(-chunkOverlap);
           currentChunk = overlapText + separator + textPart;
         } else {
-          // Chunk muito grande, tenta dividir recursivamente
+          // Chunk too large, try to divide recursively
           currentChunks.push(...splitText(textPart, remainingSeparators));
           currentChunk = '';
         }
@@ -88,7 +88,7 @@ function splitTextRecursively(
 }
 
 /**
- * Cria chunks a partir das páginas do PDF usando estratégia recursiva
+ * Creates chunks from PDF pages using recursive strategy
  */
 function createChunksFromPages(
   pagesText: { [key: number]: string },
@@ -108,14 +108,14 @@ function createChunksFromPages(
       continue;
     }
 
-    // Quebra o texto da página em chunks
+    // Splits page text into chunks
     const pageChunks = splitTextRecursively(
       pageText.trim(),
       CHUNK_SIZE,
       CHUNK_OVERLAP,
     );
 
-    // Adiciona metadata a cada chunk
+    // Adds metadata to each chunk
     pageChunks.forEach((chunk, chunkIndex) => {
       if (chunk.trim().length > 0) {
         allChunks.push({
@@ -135,13 +135,13 @@ function createChunksFromPages(
 }
 
 /**
- * Gera embeddings para os chunks usando OpenAIEmbeddings
+ * Generates embeddings for chunks using OpenAIEmbeddings
  */
 async function generateEmbeddings(
   chunks: ChunkWithMetadata[],
 ): Promise<number[][]> {
   if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OPENAI_API_KEY não está configurada');
+    throw new Error('OPENAI_API_KEY is not configured');
   }
 
   const embeddings = new OpenAIEmbeddings({
@@ -152,7 +152,7 @@ async function generateEmbeddings(
   const texts = chunks.map((chunk) => chunk.content);
   const embeddingsList: number[][] = [];
 
-  // Processa em batches para eficiência
+  // Processes in batches for efficiency
   for (let i = 0; i < texts.length; i += BATCH_SIZE) {
     const batch = texts.slice(i, i + BATCH_SIZE);
     const batchEmbeddings = await embeddings.embedDocuments(batch);
@@ -163,7 +163,7 @@ async function generateEmbeddings(
 }
 
 /**
- * Armazena embeddings no Pinecone com metadata completo
+ * Stores embeddings in Pinecone with complete metadata
  */
 async function storeInPinecone(
   chunks: ChunkWithMetadata[],
@@ -172,7 +172,7 @@ async function storeInPinecone(
 ): Promise<void> {
   const index = getPineconeIndex();
 
-  // Prepara os vetores para upsert
+  // Prepares vectors for upsert
   const vectors = chunks
     .map((chunk, index) => {
       const embedding = embeddings[index];
@@ -180,7 +180,7 @@ async function storeInPinecone(
         return null;
       }
 
-      // Gera ID único baseado no tipo de fonte
+      // Generates unique ID based on source type
       const pageSuffix = chunk.page !== null ? `_page${chunk.page}` : '';
       const vectorId = `${chunk.fileId}${pageSuffix}_chunk${chunk.chunkIndex}`;
       
@@ -193,7 +193,7 @@ async function storeInPinecone(
         sourceType: chunk.sourceType,
       };
 
-      // Adiciona page apenas se não for null (Pinecone não aceita null)
+      // Adds page only if not null (Pinecone doesn't accept null)
       if (chunk.page !== null) {
         metadata.page = chunk.page;
       }
@@ -206,7 +206,7 @@ async function storeInPinecone(
     })
     .filter((vector): vector is NonNullable<typeof vector> => vector !== null);
 
-  // Upsert em batches para eficiência
+  // Upsert in batches for efficiency
   for (let i = 0; i < vectors.length; i += BATCH_SIZE) {
     const batch = vectors.slice(i, i + BATCH_SIZE);
     await index.namespace(caseId).upsert(batch);
@@ -214,7 +214,7 @@ async function storeInPinecone(
 }
 
 /**
- * Processa PDF para RAG: cria chunks, gera embeddings e armazena no Pinecone
+ * Processes PDF for RAG: creates chunks, generates embeddings and stores in Pinecone
  */
 export async function processPdfForRAG(
   pagesText: { [key: number]: string },
@@ -223,41 +223,41 @@ export async function processPdfForRAG(
   caseId: string,
 ): Promise<number> {
   try {
-    console.log(`[PDF RAG] Iniciando processamento RAG para arquivo ${fileId}`);
+    console.log(`[PDF RAG] Starting RAG processing for file ${fileId}`);
 
-    // Verifica se Pinecone está configurado
+    // Check if Pinecone is configured
     if (!process.env.PINECONE_API_KEY || !process.env.PINECONE_INDEX) {
-      console.warn('[PDF RAG] Pinecone não configurado, pulando processamento RAG');
+      console.warn('[PDF RAG] Pinecone not configured, skipping RAG processing');
       return 0;
     }
 
-    // Cria chunks a partir das páginas
-    console.log(`[PDF RAG] Criando chunks do PDF`);
+    // Creates chunks from pages
+    console.log(`[PDF RAG] Creating PDF chunks`);
     const chunks = createChunksFromPages(pagesText, fileId, fileName, caseId);
 
     if (chunks.length === 0) {
-      console.warn('[PDF RAG] Nenhum chunk criado (PDF pode estar vazio)');
+      console.warn('[PDF RAG] No chunks created (PDF may be empty)');
       return 0;
     }
 
-    console.log(`[PDF RAG] ${chunks.length} chunks criados`);
+    console.log(`[PDF RAG] ${chunks.length} chunks created`);
 
-    // Gera embeddings
-    console.log(`[PDF RAG] Gerando embeddings para ${chunks.length} chunks`);
+    // Generates embeddings
+    console.log(`[PDF RAG] Generating embeddings for ${chunks.length} chunks`);
     const embeddings = await generateEmbeddings(chunks);
-    console.log(`[PDF RAG] ${embeddings.length} embeddings gerados`);
+    console.log(`[PDF RAG] ${embeddings.length} embeddings generated`);
 
-    // Armazena no Pinecone
-    console.log(`[PDF RAG] Armazenando no Pinecone (namespace: ${caseId})`);
+    // Stores in Pinecone
+    console.log(`[PDF RAG] Storing in Pinecone (namespace: ${caseId})`);
     await storeInPinecone(chunks, embeddings, caseId);
-    console.log(`[PDF RAG] Processamento RAG concluído com sucesso`);
+    console.log(`[PDF RAG] RAG processing completed successfully`);
 
     return chunks.length;
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[PDF RAG] Erro ao processar RAG:`, errorMessage);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[PDF RAG] Error processing RAG:`, errorMessage);
     
-    // Não lança erro para não quebrar o processamento principal
+    // Doesn't throw error to not break main processing
     return 0;
   }
 }

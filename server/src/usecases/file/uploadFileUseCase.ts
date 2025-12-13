@@ -50,13 +50,13 @@ export class UploadFileUseCase {
         summary = fileContent.substring(0, 200).replace(/\n/g, ' ').trim();
       } else {
         // For binary files, store only the reference
-        fileContent = `[Arquivo binário: ${fileName}]`;
-        summary = `Arquivo ${fileName} armazenado em ${storageKey}`;
+        fileContent = `[Binary file: ${fileName}]`;
+        summary = `File ${fileName} stored at ${storageKey}`;
       }
     } catch (error) {
       // If can't read as text, treat as binary
-      fileContent = `[Arquivo binário: ${fileName}]`;
-      summary = `Arquivo ${fileName} armazenado em ${storageKey}`;
+      fileContent = `[Binary file: ${fileName}]`;
+      summary = `File ${fileName} stored at ${storageKey}`;
     }
 
     // Define file type based on contentType

@@ -51,7 +51,7 @@ export class SendChatMessageUseCase {
     
     // Extract document content for context
     const ragContext = ragMatches.map((match) => {
-      const pageInfo = match.page !== null ? ` (Página ${match.page})` : '';
+      const pageInfo = match.page !== null ? ` (Page ${match.page})` : '';
       const sourceInfo = `[${match.sourceType}]`;
       return `${sourceInfo} File: ${match.fileName}${pageInfo}\nContent: ${match.content}`;
     });

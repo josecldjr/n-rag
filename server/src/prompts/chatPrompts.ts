@@ -10,10 +10,10 @@ Respond clearly, concisely and helpfully.`;
   const documentsContext = contextDocuments
     .map((doc) => {
       // Extract file name from format: "[TYPE] File: name\nContent: ..."
-      const fileNameMatch = doc.match(/Arquivo:\s*([^\n]+)/);
+      const fileNameMatch = doc.match(/File:\s*([^\n]+)/);
       const fileName = fileNameMatch && fileNameMatch[1] 
         ? fileNameMatch[1].trim() 
-        : 'Documento';
+        : 'Document';
       
       return `[${fileName}]\n${doc}`;
     })

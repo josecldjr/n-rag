@@ -1,13 +1,13 @@
 import { ChatOpenAI } from '@langchain/openai';
 
 /**
- * Cria instância do modelo LLM
- * Lê a API key diretamente da variável de ambiente OPENAI_API_KEY
+ * Creates LLM model instance
+ * Reads API key directly from OPENAI_API_KEY environment variable
  */
 export function createLLMModel(): ChatOpenAI {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
-    throw new Error('OPENAI_API_KEY não está configurada nas variáveis de ambiente');
+    throw new Error('OPENAI_API_KEY is not configured in environment variables');
   }
 
   return new ChatOpenAI({
@@ -18,7 +18,7 @@ export function createLLMModel(): ChatOpenAI {
 }
 
 /**
- * Limita o texto das páginas a um máximo de caracteres
+ * Limits page text to a maximum number of characters
  */
 export function limitTextToMaxChars(
   pagesText: { [key: number]: string },
@@ -35,11 +35,11 @@ export function limitTextToMaxChars(
     const pageTextLength = pageText.length;
 
     if (currentLength + pageTextLength <= maxChars) {
-      textSample += `\n\n--- Página ${pageNum} ---\n${pageText}`;
+      textSample += `\n\n--- Page ${pageNum} ---\n${pageText}`;
     } else {
       const remainingChars = maxChars - currentLength;
       if (remainingChars > 100) {
-        textSample += `\n\n--- Página ${pageNum} (parcial) ---\n${pageText.substring(0, remainingChars)}`;
+        textSample += `\n\n--- Page ${pageNum} (partial) ---\n${pageText.substring(0, remainingChars)}`;
       }
       break;
     }

@@ -4,8 +4,8 @@ import { Index } from '@pinecone-database/pinecone';
 let pineconeIndex: Index | null = null;
 
 /**
- * Retorna instância do índice Pinecone configurado
- * Lê variáveis de ambiente PINECONE_API_KEY e PINECONE_INDEX
+ * Returns configured Pinecone index instance
+ * Reads PINECONE_API_KEY and PINECONE_INDEX environment variables
  */
 export function getPineconeIndex(): Index {
   if (pineconeIndex) {
@@ -16,11 +16,11 @@ export function getPineconeIndex(): Index {
   const indexName = process.env.PINECONE_INDEX;
 
   if (!apiKey) {
-    throw new Error('PINECONE_API_KEY não está configurada nas variáveis de ambiente');
+    throw new Error('PINECONE_API_KEY is not configured in environment variables');
   }
 
   if (!indexName) {
-    throw new Error('PINECONE_INDEX não está configurada nas variáveis de ambiente');
+    throw new Error('PINECONE_INDEX is not configured in environment variables');
   }
 
   const pinecone = new Pinecone({
@@ -32,27 +32,27 @@ export function getPineconeIndex(): Index {
 }
 
 /**
- * Deleta todos os vetores relacionados a um fileId específico no namespace do caseId
+ * Deletes all vectors related to a specific fileId in the caseId namespace
  */
 export async function deletePineconeVectorsByFileId(
   caseId: string,
   fileId: string,
 ): Promise<void> {
   try {
-    // Verifica se Pinecone está configurado
+    // Check if Pinecone is configured
     if (!process.env.PINECONE_API_KEY || !process.env.PINECONE_INDEX) {
-      console.warn('[Pinecone Delete] Pinecone não configurado, pulando deleção');
+      console.warn('[Pinecone Delete] Pinecone not configured, skipping deletion');
       return;
     }
 
     const index = getPineconeIndex();
 
-    // Como o Pinecone não suporta delete por filter diretamente,
-    // precisamos fazer uma query para encontrar todos os vectors do fileId
-    // e depois deletar por IDs
+    // Since Pinecone doesn't support delete by filter directly,
+    // we need to query to find all vectors of the fileId
+    // and then delete by IDs
     const queryResponse = await index.namespace(caseId).query({
-      vector: new Array(1536).fill(0), // Vetor zero para buscar todos
-      topK: 10000, // Limite alto para pegar todos os vectors do namespace
+      vector: new Array(1536).fill(0), // Zero vector to search all
+      topK: 10000, // High limit to get all vectors from namespace
       includeMetadata: true,
       filter: {
         fileId: { $eq: fileId },
@@ -60,27 +60,27 @@ export async function deletePineconeVectorsByFileId(
     });
 
     if (!queryResponse.matches || queryResponse.matches.length === 0) {
-      console.log(`[Pinecone Delete] Nenhum vector encontrado para fileId: ${fileId}`);
+      console.log(`[Pinecone Delete] No vectors found for fileId: ${fileId}`);
       return;
     }
 
-    // Extrai os IDs dos vectors encontrados
+    // Extracts IDs from found vectors
     const vectorIds = queryResponse.matches.map(match => match.id);
 
-    console.log(`[Pinecone Delete] Deletando ${vectorIds.length} vectors para fileId: ${fileId}`);
+    console.log(`[Pinecone Delete] Deleting ${vectorIds.length} vectors for fileId: ${fileId}`);
 
-    // Deleta os vectors em batches
+    // Deletes vectors in batches
     const batchSize = 100;
     for (let i = 0; i < vectorIds.length; i += batchSize) {
       const batch = vectorIds.slice(i, i + batchSize);
       await index.namespace(caseId).deleteMany(batch);
     }
 
-    console.log(`[Pinecone Delete] ${vectorIds.length} vectors deletados com sucesso para fileId: ${fileId}`);
+    console.log(`[Pinecone Delete] ${vectorIds.length} vectors deleted successfully for fileId: ${fileId}`);
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    console.error(`[Pinecone Delete] Erro ao deletar vectors do fileId ${fileId}:`, errorMessage);
-    // Não lança erro para não quebrar o fluxo principal de deleção
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`[Pinecone Delete] Error deleting vectors for fileId ${fileId}:`, errorMessage);
+    // Doesn't throw error to not break main deletion flow
   }
 }
 

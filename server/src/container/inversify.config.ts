@@ -22,7 +22,7 @@ import { DeleteFileUseCase } from '../usecases/file/deleteFileUseCase';
 
 const container = new Container();
 
-// Prisma – instância única compartilhada com adaptador
+// Prisma - single shared instance with adapter
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prismaClient = new PrismaClient({
   adapter: new PrismaPg(pool),
@@ -30,16 +30,16 @@ const prismaClient = new PrismaClient({
 
 container.bind<PrismaClient>(TYPES.PrismaClient).toConstantValue(prismaClient);
 
-// Repositórios
+// Repositories
 container.bind<CaseRepository>(TYPES.CaseRepository).to(CaseRepository);
 container.bind<ChatRepository>(TYPES.ChatRepository).to(ChatRepository);
 container.bind<ChatMessageRepository>(TYPES.ChatMessageRepository).to(ChatMessageRepository);
 container.bind<FileRepository>(TYPES.FileRepository).to(FileRepository);
 
-// Serviços
+// Services
 container.bind<IFileStorage>(TYPES.FileStorage).to(S3FileStorage);
 
-// Usecases de Case (CRUD)
+// Case Use Cases (CRUD)
 container.bind<CreateCaseUseCase>(TYPES.CreateCaseUseCase).to(CreateCaseUseCase);
 container.bind<GetCaseByIdUseCase>(TYPES.GetCaseByIdUseCase).to(GetCaseByIdUseCase);
 container.bind<ListCasesUseCase>(TYPES.ListCasesUseCase).to(ListCasesUseCase);

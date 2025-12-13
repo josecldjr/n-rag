@@ -3,8 +3,8 @@ import { FileProcessingJobData } from '../queues/fileProcessingQueue';
 import { processPdfAndSaveMetadata } from './pdfProcessor';
 
 /**
- * Roteia o processamento de arquivos com base no tipo.
- * Por enquanto apenas PDFs são tratados.
+ * Routes file processing based on type.
+ * For now only PDFs are handled.
  */
 export async function routeFileProcessing(job: FileProcessingJobData): Promise<void> {
   const { fileId, fileType, filePath } = job;
@@ -15,7 +15,7 @@ export async function routeFileProcessing(job: FileProcessingJobData): Promise<v
       break;
 
     default:
-      // Outros tipos ainda não possuem processamento específico
+      // Other types don't have specific processing yet
       break;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Constrói o prompt para análise do PDF
+ * Builds prompt for PDF analysis
  */
 export function buildSummarizePrompt(
   textSample: string,
@@ -14,7 +14,7 @@ export function buildSummarizePrompt(
   3. Indicate if the current name "${currentFileName}" corresponds to the content
  
 
-Conteúdo do PDF:
+PDF Content:
 ${textSample}`;
 }
 

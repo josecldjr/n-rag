@@ -8,9 +8,9 @@ import { summarizePdf } from './pdfSummarizer';
 import { processPdfForRAG } from './pdfRagService';
 
 /**
- * Processa um PDF a partir de um caminho no storage,
- * extrai o número de páginas e o texto de cada página,
- * e salva essas informações no metadata do File.
+ * Processes a PDF from a storage path,
+ * extracts the number of pages and text from each page,
+ * and saves this information in the File metadata.
  */
 export async function processPdfAndSaveMetadata(
   fileId: string,
@@ -41,17 +41,17 @@ export async function processPdfAndSaveMetadata(
       throw new Error('Downloaded file is empty');
   }
 
-    console.log(`[PDF Processor] File baixado com sucesso. Tamanho: ${pdfBytes.length} bytes`);
+    console.log(`[PDF Processor] File downloaded successfully. Size: ${pdfBytes.length} bytes`);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error(`[PDF Processor] Error downloading file:`, errorMessage);
     throw new Error(`Failed to download file from storage: ${errorMessage}`);
   }
 
-  // Extrai dados do PDF
+  // Extracts PDF data
   const extractedData = await extractPdfData(pdfBytes);
 
-  // Processa PDF para RAG (chunking, embeddings e armazenamento no Pinecone)
+  // Processes PDF for RAG (chunking, embeddings and storage in Pinecone)
   try {
     await processPdfForRAG(
       extractedData.pages,
@@ -65,14 +65,14 @@ export async function processPdfAndSaveMetadata(
     // Don't throw error here to not break main processing
   }
 
-  // Gera resumo e sugestão de nome usando LLM
+  // Generates summary and name suggestion using LLM
   const summarizeResult = await summarizePdf(
     extractedData.pages,
     file.name,
     fileId,
   );
 
-  // Prepara o novo metadata
+  // Prepares new metadata
   const currentMetadata: FileMetadata | null = file.metadata;
 
   const newMetadata: FileMetadata = {
@@ -83,9 +83,9 @@ export async function processPdfAndSaveMetadata(
     },
   };
 
-  // Atualiza o metadata no banco
+  // Updates metadata in database
   try {
-    console.log(`[PDF Processor] Salvando metadata no banco de dados`);
+    console.log(`[PDF Processor] Saving metadata to database`);
   await fileRepository.updateMetadata(fileId, newMetadata);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -93,9 +93,9 @@ export async function processPdfAndSaveMetadata(
     throw new Error(`Failed to save metadata: ${errorMessage}`);
   }
 
-  // Atualiza summary e suggestedName
+  // Updates summary and suggestedName
   try {
-    console.log(`[PDF Processor] Atualizando resumo e nome sugerido`);
+    console.log(`[PDF Processor] Updating summary and suggested name`);
     await fileRepository.updateSummaryAndName(
       fileId,
       summarizeResult.summary || null,
