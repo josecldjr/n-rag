@@ -6,6 +6,7 @@ import { useCaseWebSocket } from '../hooks/useCaseWebSocket';
 import Chat from '../components/Chat';
 import FilesList from '../components/FilesList';
 import FileUploadZone from '../components/FileUploadZone';
+import { BackIcon } from '../components/icons';
 
 const CaseDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -31,9 +32,7 @@ const CaseDetail: React.FC = () => {
           className="p-2 rounded hover:bg-gray-100 transition-colors"
           aria-label="Back to cases list"
         >
-          <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
+          <BackIcon />
         </button>
         <h1 className="text-3xl font-bold">{caseData.name}</h1>
       </div>

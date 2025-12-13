@@ -5,6 +5,7 @@ import DropdownMenuItem from './DropdownMenuItem';
 import FileViewerModal from './FileViewerModal';
 import { useDeleteFile } from '../hooks/fileHooks';
 import { getFileIcon, getStatusIcon } from './FileIcons';
+import { MenuIcon, OpenIcon, DeleteIcon } from './icons';
 
 interface FileCardProps {
   file: FileList;
@@ -56,27 +57,21 @@ const FileCard: React.FC<FileCardProps> = ({ file, caseId }) => {
               className="p-1 rounded-full hover:bg-gray-100 transition-colors"
               aria-label="Actions menu"
             >
-              <svg className="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-              </svg>
+              <MenuIcon />
             </button>
           }
         >
           <DropdownMenuItem
             onClick={handleOpenFile}
           >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l2-2a1 1 0 001.414-1.414L11.414 5H9a1 1 0 000 2h.586l-1.293 1.293z" clipRule="evenodd" />
-            </svg>
+            <OpenIcon />
             <span>Open</span>
           </DropdownMenuItem>
           <DropdownMenuItem
             danger
             onClick={handleDeleteFile}
           >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
+            <DeleteIcon />
             <span>Delete</span>
           </DropdownMenuItem>
         </DropdownMenu>
