@@ -5,6 +5,7 @@ import { CaseRepository } from '../../repositories/caseRepository';
 import { IFileStorage } from '../../interfaces/fileStorage';
 import { addFileProcessingJob } from '../../queues/fileProcessingQueue';
 import { TYPES } from '../../container/types';
+import { EventEmitterService } from '../../services/eventEmitterService';
 
 export interface UploadFileInput {
   caseId: string;
@@ -22,6 +23,8 @@ export class UploadFileUseCase {
     private readonly caseRepository: CaseRepository,
     @inject(TYPES.FileStorage)
     private readonly fileStorage: IFileStorage,
+    @inject(TYPES.EventEmitterService)
+    private readonly eventEmitter: EventEmitterService,
   ) {}
 
   async execute(input: UploadFileInput): Promise<File> {
@@ -116,6 +119,9 @@ export class UploadFileUseCase {
       // Log error but don't fail the upload
       console.error(`[UploadFileUseCase] Error adding job to queue:`, error);
     }
+
+    // Emit file created event
+    this.eventEmitter.emitFileCreated(newFile);
 
     return newFile;
   }

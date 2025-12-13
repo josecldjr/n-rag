@@ -3,6 +3,7 @@ import { Case } from '../../entities/case';
 import { CaseRepository } from '../../repositories/caseRepository';
 import { ChatRepository } from '../../repositories/chatRepository';
 import { TYPES } from '../../container/types';
+import { EventEmitterService } from '../../services/eventEmitterService';
 
 export interface CreateCaseInput {
   name: string;
@@ -15,6 +16,8 @@ export class CreateCaseUseCase {
     private readonly caseRepository: CaseRepository,
     @inject(TYPES.ChatRepository)
     private readonly chatRepository: ChatRepository,
+    @inject(TYPES.EventEmitterService)
+    private readonly eventEmitter: EventEmitterService,
   ) {}
 
   async execute(input: CreateCaseInput): Promise<Case> {
@@ -27,6 +30,9 @@ export class CreateCaseUseCase {
     await this.chatRepository.create({
       caseId: newCase.id,
     });
+
+    // Emit case created event
+    this.eventEmitter.emitCaseCreated(newCase);
 
     return newCase;
   }

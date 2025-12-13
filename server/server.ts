@@ -6,11 +6,16 @@ import { PrismaClient } from './generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import cors from 'cors';
+import { createServer } from 'http';
 import { caseRoutes } from './src/routes/caseRoutes';
 import { chatRoutes } from './src/routes/chatRoutes';
 import { fileRoutes } from './src/routes/fileRoutes';
 import { adminRoutes } from './src/routes/adminRoutes';
 import { fileProcessingWorker } from './src/workers/fileProcessingWorker';
+import { WebSocketService } from './src/services/websocket/websocketService';
+import { container } from './src/container/inversify.config';
+import { TYPES } from './src/container/types';
+import { RedisPubSub } from './src/services/websocket/redisPubSub';
 
 const app = express();
 // Habilita CORS para o frontend
@@ -59,8 +64,20 @@ async function start() {
     // Initializes file processing worker
     console.log('File processing worker started');
 
-    app.listen(PORT, () => {
+    // Create HTTP server
+    const httpServer = createServer(app);
+
+    // Get RedisPubSub from container
+    const redisPubSub = container.get<RedisPubSub>(TYPES.RedisPubSub);
+
+    // Initialize WebSocket service
+    const corsOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const websocketService = new WebSocketService(httpServer, corsOrigin, redisPubSub);
+
+    // Start HTTP server (WebSocket will be handled on the same port)
+    httpServer.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
+      console.log(`WebSocket server initialized on port ${PORT}`);
     });
   } catch (error) {
     console.error('Error connecting to database', error);

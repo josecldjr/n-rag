@@ -9,6 +9,7 @@ import { container } from '../container/inversify.config';
 import { TYPES } from '../container/types';
 import { FileRepository } from '../repositories/fileRepository';
 import { ProcessingStatus } from '../entities/file';
+import { EventEmitterService } from '../services/eventEmitterService';
 
 // Creates shared Redis connection
 const connection = createRedisConnection();
@@ -24,8 +25,15 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
     );
 
     const fileRepository = container.get<FileRepository>(TYPES.FileRepository);
+    const eventEmitter = container.get<EventEmitterService>(TYPES.EventEmitterService);
 
     try {
+      // Get file to get caseId
+      const file = await fileRepository.findById(fileId);
+      if (!file) {
+        throw new Error(`File with ID ${fileId} not found`);
+      }
+
       // Updates status to STARTED
       await fileRepository.updateProcessingStatus(fileId, {
         status: ProcessingStatus.STARTED,
@@ -36,7 +44,21 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
 
       console.log(`[File Processing] Status updated to STARTED: ${fileId}`);
 
+      // Emit processing status changed event
+      eventEmitter.emitFileProcessingStatusChanged(
+        fileId,
+        file.caseId,
+        ProcessingStatus.STARTED,
+        10,
+      );
+
       await routeFileProcessing(job.data);
+
+      // Get updated file to ensure we have latest data
+      const updatedFile = await fileRepository.findById(fileId);
+      if (!updatedFile) {
+        throw new Error(`File with ID ${fileId} not found after processing`);
+      }
 
       // Updates status to FINISHED
       await fileRepository.updateProcessingStatus(fileId, {
@@ -47,6 +69,14 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
 
       console.log(`[File Processing] File processed successfully: ${fileId}`);
 
+      // Emit processing status changed event
+      eventEmitter.emitFileProcessingStatusChanged(
+        fileId,
+        updatedFile.caseId,
+        ProcessingStatus.FINISHED,
+        100,
+      );
+
       return {
         success: true,
         fileId,
@@ -55,12 +85,27 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
     } catch (error) {
       console.error(`[File Processing] Error processing file ${fileId}:`, error);
 
+      // Get file to get caseId
+      const file = await fileRepository.findById(fileId);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
       // Updates status to ERROR
       try {
         await fileRepository.updateProcessingStatus(fileId, {
           status: ProcessingStatus.ERROR,
-          error: error instanceof Error ? error.message : 'Unknown error',
+          error: errorMessage,
         });
+
+        // Emit processing status changed event
+        if (file) {
+          eventEmitter.emitFileProcessingStatusChanged(
+            fileId,
+            file.caseId,
+            ProcessingStatus.ERROR,
+            0,
+            errorMessage,
+          );
+        }
       } catch (updateError) {
         console.error(`[File Processing] Error updating error status:`, updateError);
       }

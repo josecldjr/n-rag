@@ -3,6 +3,7 @@ import { File } from '../../entities/file';
 import { FileRepository } from '../../repositories/fileRepository';
 import { TYPES } from '../../container/types';
 import { deletePineconeVectorsByFileId } from '../../utils/pineconeUtils';
+import { EventEmitterService } from '../../services/eventEmitterService';
 
 export interface DeleteFileInput {
   id: string;
@@ -13,6 +14,8 @@ export class DeleteFileUseCase {
   constructor(
     @inject(TYPES.FileRepository)
     private readonly fileRepository: FileRepository,
+    @inject(TYPES.EventEmitterService)
+    private readonly eventEmitter: EventEmitterService,
   ) {}
 
   async execute({ id }: DeleteFileInput): Promise<File> {
@@ -25,7 +28,15 @@ export class DeleteFileUseCase {
     // Delete related data in Pinecone (chunks and embeddings)
     await deletePineconeVectorsByFileId(file.caseId, id);
 
+    // Store caseId before deletion
+    const caseId = file.caseId;
+
     // Then delete the file from the database
-    return this.fileRepository.delete(id);
+    const deletedFile = await this.fileRepository.delete(id);
+
+    // Emit file deleted event
+    this.eventEmitter.emitFileDeleted(deletedFile.id, caseId);
+
+    return deletedFile;
   }
 }

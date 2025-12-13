@@ -19,6 +19,8 @@ import { SendChatMessageUseCase } from '../usecases/chat/sendChatMessageUseCase'
 import { UploadFileUseCase } from '../usecases/file/uploadFileUseCase';
 import { GetFileByIdUseCase } from '../usecases/file/getFileByIdUseCase';
 import { DeleteFileUseCase } from '../usecases/file/deleteFileUseCase';
+import { RedisPubSub } from '../services/websocket/redisPubSub';
+import { EventEmitterService } from '../services/eventEmitterService';
 
 const container = new Container();
 
@@ -38,6 +40,8 @@ container.bind<FileRepository>(TYPES.FileRepository).to(FileRepository);
 
 // Services
 container.bind<IFileStorage>(TYPES.FileStorage).to(S3FileStorage);
+container.bind<RedisPubSub>(TYPES.RedisPubSub).to(RedisPubSub).inSingletonScope();
+container.bind<EventEmitterService>(TYPES.EventEmitterService).to(EventEmitterService);
 
 // Case Use Cases (CRUD)
 container.bind<CreateCaseUseCase>(TYPES.CreateCaseUseCase).to(CreateCaseUseCase);

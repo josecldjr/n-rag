@@ -17,6 +17,8 @@ export const TYPES = {
   UploadFileUseCase: Symbol.for('UploadFileUseCase'),
   GetFileByIdUseCase: Symbol.for('GetFileByIdUseCase'),
   DeleteFileUseCase: Symbol.for('DeleteFileUseCase'),
+  RedisPubSub: Symbol.for('RedisPubSub'),
+  EventEmitterService: Symbol.for('EventEmitterService'),
 } as const;
 
 export type TypesKeys = keyof typeof TYPES;
