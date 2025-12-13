@@ -10,6 +10,8 @@ import { TYPES } from '../container/types';
 import { FileRepository } from '../repositories/fileRepository';
 import { ProcessingStatus } from '../entities/file';
 import { EventEmitterService } from '../services/eventEmitterService';
+import { ChatRepository } from '../repositories/chatRepository';
+import { ChatMessageRepository } from '../repositories/chatMessageRepository';
 
 // Creates shared Redis connection
 const connection = createRedisConnection();
@@ -76,6 +78,41 @@ export const fileProcessingWorker = new Worker<FileProcessingJobData>(
         ProcessingStatus.FINISHED,
         100,
       );
+
+      // Send notification message to chat
+      try {
+        const chatRepository = container.get<ChatRepository>(TYPES.ChatRepository);
+        const chatMessageRepository = container.get<ChatMessageRepository>(TYPES.ChatMessageRepository);
+        
+        // Get the first chat for the case (there's always at least one)
+        const chats = await chatRepository.findAllByCase(updatedFile.caseId);
+        if (chats.length > 0) {
+          const chat = chats[0];
+          const notificationMessage = `File **${updatedFile.name}** has been processed successfully and is now available for use.`;
+          
+          // Create chat message with role 'assistant'
+          const chatMessage = await chatMessageRepository.create({
+            chatId: chat.id,
+            role: 'assistant',
+            content: notificationMessage,
+          });
+
+          // Emit chat message event via WebSocket
+          eventEmitter.emitChatMessageCreated(
+            chat.id,
+            updatedFile.caseId,
+            chatMessage.id,
+            chatMessage.role,
+            chatMessage.content,
+            chatMessage.createdAt.toISOString(),
+          );
+
+          console.log(`[File Processing] Notification sent to chat ${chat.id} for file ${updatedFile.name}`);
+        }
+      } catch (notificationError) {
+        // Log error but don't fail the file processing
+        console.error(`[File Processing] Error sending notification to chat:`, notificationError);
+      }
 
       return {
         success: true,
