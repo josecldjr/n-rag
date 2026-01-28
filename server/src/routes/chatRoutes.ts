@@ -63,7 +63,7 @@ router.get('/:chatId/messages', async (req: Request, res: Response) => {
     const messages = await messageRepository.findAllByChat(chatId);
     res.json(messages);
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching chat messages' });
+    res.status(500).json({ message: 'Error fetching chat messages DSDAD' });
   }
 });
 
